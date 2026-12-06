@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
@@ -68,7 +67,7 @@ function BookmarkedJobsPage() {
   };
 
   return (
-    <main className="container py-4 py-lg-5">
+    <main className="th-page">
       {/* Page heading */}
       <div className="mb-4">
         <Link
@@ -79,9 +78,9 @@ function BookmarkedJobsPage() {
           Back to Dashboard
         </Link>
 
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-3">
+        <div className="th-view-header mt-3">
           <div>
-            <h2 className="fw-bold mb-2">
+            <h2 className="th-view-title th-view-title-dup">
               Saved Jobs
             </h2>
 
@@ -90,7 +89,7 @@ function BookmarkedJobsPage() {
             </p>
           </div>
 
-          <Link to="/jobs" className="btn btn-primary">
+          <Link to="/jobs" className="btn btn-primary th-view-action">
             <i className="bi bi-search me-2" />
             Explore More Jobs
           </Link>
@@ -156,10 +155,10 @@ function BookmarkedJobsPage() {
       ) : !error ? (
         <>
           {/* Saved jobs */}
-          <div className="row g-4">
+          <div className="row g-3 g-lg-4">
             {bookmarks.map((bookmark) => (
               <div
-                className="col-12 col-lg-6"
+                className="col-12 col-xl-6"
                 key={bookmark._id}
               >
                 <SavedJobCard
@@ -175,7 +174,7 @@ function BookmarkedJobsPage() {
 
           {/* Pagination */}
           {pagination?.totalPages > 1 && (
-            <div className="d-flex justify-content-between align-items-center mt-4">
+            <div className="th-pager mt-4">
               <button
                 type="button"
                 className="btn btn-outline-primary"
@@ -186,7 +185,7 @@ function BookmarkedJobsPage() {
                 Previous
               </button>
 
-              <span className="text-secondary small">
+              <span className="th-pager-info text-secondary small">
                 Page {pagination.currentPage} of{" "}
                 {pagination.totalPages}
               </span>

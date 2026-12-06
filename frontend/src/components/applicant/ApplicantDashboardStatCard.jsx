@@ -1,5 +1,4 @@
-
-function ApplicantDashboardStatCard({
+ function ApplicantDashboardStatCard({
   title,
   value,
   description,
@@ -7,28 +6,19 @@ function ApplicantDashboardStatCard({
   iconClass = "text-primary",
 }) {
   return (
-    <div className="card border-0 shadow-sm h-100">
-      <div className="card-body p-4">
-        <div className="d-flex justify-content-between align-items-start mb-3">
-          <div>
-            <p className="text-secondary small fw-semibold mb-1">
-              {title}
-            </p>
-
-            <h3 className="fw-bold mb-0">{value}</h3>
-          </div>
-
-          <div
-            className={`rounded-3 bg-light p-3 ${iconClass}`}
-            style={{ fontSize: "1.25rem" }}
-          >
+    <div className="card th-stat">
+      <div className="card-body">
+        <div className="th-stat-top">
+          <span className={`th-stat-icon ${iconClass}`} aria-hidden="true">
             <i className={`bi ${icon}`} />
-          </div>
+          </span>
+
+          <span className="th-stat-title">{title}</span>
         </div>
 
-        <p className="text-secondary small mb-0">
-          {description}
-        </p>
+        <div className="th-stat-value">{value ?? 0}</div>
+
+        <p className="th-stat-desc">{description}</p>
       </div>
     </div>
   );

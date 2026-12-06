@@ -1,5 +1,4 @@
-
-import { useEffect } from "react";
+ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -65,7 +64,7 @@ function ApplicationDetailsPage() {
   // Loading state.
   if (isDetailsLoading) {
     return (
-      <div className="container py-5">
+      <div className="th-page py-4">
         <div className="d-flex flex-column align-items-center justify-content-center text-center py-5">
           <div
             className="spinner-border text-primary mb-3"
@@ -88,7 +87,7 @@ function ApplicationDetailsPage() {
   // Error state.
   if (detailsError) {
     return (
-      <div className="container py-5">
+      <div className="th-page py-4">
         <div className="card border-0 shadow-sm rounded-4 mx-auto" style={{ maxWidth: 560 }}>
           <div className="card-body p-4 p-md-5 text-center">
             <div className="text-danger mb-3">
@@ -129,7 +128,7 @@ function ApplicationDetailsPage() {
   // No application found.
   if (!selectedApplication) {
     return (
-      <div className="container py-5">
+      <div className="th-page py-4">
         <div className="text-center py-5">
           <i className="bi bi-file-earmark-x text-muted fs-1" />
 
@@ -154,8 +153,8 @@ function ApplicationDetailsPage() {
   }
 
   return (
-    <div className="bg-light min-vh-100 py-4 py-md-5">
-      <div className="container">
+    <div className="th-page">
+      <div>
         {/* Page heading */}
         <div className="mb-4">
           <Link
@@ -166,13 +165,13 @@ function ApplicationDetailsPage() {
             Back to My Applications
           </Link>
 
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mt-3">
+          <div className="th-view-header mt-3">
             <div>
               <span className="badge text-bg-primary-subtle text-primary rounded-pill mb-2">
                 Applicant Dashboard
               </span>
 
-              <h2 className="fw-bold mb-1">
+              <h2 className="th-view-title th-view-title-dup">
                 Application Details
               </h2>
 
@@ -181,7 +180,7 @@ function ApplicationDetailsPage() {
               </p>
             </div>
 
-            <span className="text-muted small">
+            <span className="text-muted small text-break">
               Application ID: {selectedApplication._id}
             </span>
           </div>
@@ -206,9 +205,9 @@ function ApplicationDetailsPage() {
         )}
 
         {/* Application content */}
-        <div className="row g-4">
-          <div className="col-lg-8">
-            <div className="d-flex flex-column gap-4">
+        <div className="row g-3 g-lg-4">
+          <div className="col-12 col-xl-8">
+            <div className="d-flex flex-column gap-3 gap-lg-4">
               <ApplicationStatusCard
                 application={selectedApplication}
               />
@@ -224,14 +223,14 @@ function ApplicationDetailsPage() {
             </div>
           </div>
 
-          <div className="col-lg-4">
-            <div className="d-flex flex-column gap-4">
+          <div className="col-12 col-xl-4">
+            <div className="d-flex flex-column gap-3 gap-lg-4">
               <ApplicationResumeCard
                 application={selectedApplication}
               />
 
               <div className="card border-0 shadow-sm rounded-4">
-                <div className="card-body p-4">
+                <div className="card-body p-3 p-md-4">
                   <h6 className="fw-bold mb-2">
                     Application Support
                   </h6>

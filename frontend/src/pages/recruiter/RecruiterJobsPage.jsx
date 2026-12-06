@@ -1,5 +1,4 @@
-
-import { useEffect, useState, useRef } from "react";
+ import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -197,18 +196,18 @@ const jobCardRefs = useRef({});
   };
 
   return (
-    <div className="container-fluid py-4 px-3 px-lg-4">
+    <div className="th-page">
       {/* Page heading */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div className="th-view-header">
         <div>
-          <h2 className="fw-bold mb-1">My Jobs</h2>
+          <h2 className="th-view-title th-view-title-dup">My Jobs</h2>
 
           <p className="text-muted mb-0">
             Manage your job postings and track applications.
           </p>
         </div>
 
-        <Link to="/recruiter/jobs/new" className="btn btn-primary">
+        <Link to="/recruiter/jobs/new" className="btn btn-primary th-view-action">
           <i className="bi bi-plus-lg me-2" />
           Post a Job
         </Link>
@@ -261,7 +260,7 @@ const jobCardRefs = useRef({});
       {/* Jobs list */}
       {!isJobsLoading && !jobsError && (
         <>
-          <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h5 className="fw-semibold mb-0">
               {status
                 ? `${status === "ACTIVE" ? "Active" : "Archived"} Jobs`

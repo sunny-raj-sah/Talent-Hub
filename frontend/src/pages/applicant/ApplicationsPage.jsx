@@ -1,5 +1,4 @@
-
-import { useEffect } from "react";
+ import { Fragment, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -70,6 +69,12 @@ const formatSalary = (salary) => {
   return `${currency} ${formatAmount(salary.min || salary.max)}`;
 };
 
+// Page numbers to show: first, last, current and its neighbours.
+const getVisiblePages = (current, total) =>
+  [...new Set([1, total, current - 1, current, current + 1])]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
+
 const ApplicationsPage = () => {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -119,15 +124,15 @@ const ApplicationsPage = () => {
   };
 
   return (
-    <div className="container py-4 py-lg-5">
+    <div className="th-page">
       {/* Page heading */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div className="th-view-header">
         <div>
-          <span className="text-primary fw-semibold small">
+          <span className="th-view-eyebrow">
             APPLICANT WORKSPACE
           </span>
 
-          <h2 className="fw-bold mt-2 mb-1">
+          <h2 className="th-view-title th-view-title-dup">
             My Applications
           </h2>
 
@@ -136,7 +141,7 @@ const ApplicationsPage = () => {
           </p>
         </div>
 
-        <Link to="/jobs" className="btn btn-primary">
+        <Link to="/jobs" className="btn btn-primary th-view-action">
           <i className="bi bi-search me-2" />
           Explore Jobs
         </Link>
@@ -171,7 +176,7 @@ const ApplicationsPage = () => {
 
       {/* Application count */}
       <div className="card border-0 shadow-sm rounded-4 mb-4">
-        <div className="card-body p-4">
+        <div className="card-body p-3 p-md-4">
           <div className="d-flex align-items-center gap-3">
             <div
               className="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
@@ -260,7 +265,7 @@ const ApplicationsPage = () => {
       {/* Application list */}
       {!isLoading && !error && applications.length > 0 && (
         <>
-          <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h5 className="fw-bold mb-0">
               Your submitted applications
             </h5>
@@ -282,7 +287,7 @@ const ApplicationsPage = () => {
                   className="card border-0 shadow-sm rounded-4"
                 >
                   <div className="card-body p-3 p-md-4">
-                    <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                    <div className="d-flex flex-column flex-xl-row justify-content-between gap-3">
                       <div className="flex-grow-1">
                         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
                           <span
@@ -314,7 +319,7 @@ const ApplicationsPage = () => {
                           )}
                         </h5>
 
-                        <div className="d-flex flex-wrap gap-3 text-secondary small mb-3">
+                        <div className="th-meta">
                           <span>
                             <i className="bi bi-geo-alt me-1" />
                             {job?.location || "Location not specified"}
@@ -331,16 +336,18 @@ const ApplicationsPage = () => {
                           </span>
                         </div>
 
-                        <div className="small text-secondary">
-                          <i className="bi bi-cash-stack me-1" />
-                          {formatSalary(job?.salary)}
+                        <div className="th-meta mb-0">
+                          <span>
+                            <i className="bi bi-cash-stack" />
+                            {formatSalary(job?.salary)}
+                          </span>
                         </div>
                       </div>
 
-                      <div className="d-flex flex-row flex-lg-column gap-2 align-items-stretch justify-content-lg-center">
+                      <div className="d-flex flex-row flex-xl-column gap-2 align-items-stretch justify-content-xl-center applications-actions">
                         <Link
                           to={`/applicant/applications/${application._id}`}
-                          className="btn btn-outline-primary btn-sm"
+                          className="btn btn-outline-primary btn-sm flex-fill"
                         >
                           View Details
                           <i className="bi bi-arrow-right ms-2" />
@@ -351,7 +358,7 @@ const ApplicationsPage = () => {
                         ) && (
                           <button
                             type="button"
-                            className="btn btn-outline-danger btn-sm"
+                            className="btn btn-outline-danger btn-sm flex-fill"
                             disabled={isWithdrawing}
                             onClick={() => handleWithdraw(application._id)}
                           >
@@ -391,12 +398,15 @@ const ApplicationsPage = () => {
                   </button>
                 </li>
 
-                {Array.from(
-                  { length: pagination.totalPages },
-                  (_, index) => index + 1
-                ).map((page) => (
+                {getVisiblePages(currentPage, pagination.totalPages).map((page, index, visiblePages) => (
+                  <Fragment key={page}>
+                    {index > 0 && page - visiblePages[index - 1] > 1 && (
+                      <li className="page-item disabled">
+                        <span className="page-link">&hellip;</span>
+                      </li>
+                    )}
+
                   <li
-                    key={page}
                     className={`page-item ${page === currentPage ? "active" : ""}`}
                   >
                     <button
@@ -407,6 +417,7 @@ const ApplicationsPage = () => {
                       {page}
                     </button>
                   </li>
+                  </Fragment>
                 ))}
 
                 <li className={`page-item ${!pagination.hasNextPage ? "disabled" : ""}`}>

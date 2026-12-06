@@ -1,4 +1,4 @@
-/* =========================================
+ /* =========================================
    LOGIN PAGE
    Uses the tokens from index.css.
    Phones: intro on top, card, benefits below.
@@ -259,11 +259,11 @@
 }
 
 /* password row never wraps, even on very small phones */
-.login-form .input-group {
+:root .login-form .input-group {
   flex-wrap: nowrap;
 }
 
-.login-form .input-group > .form-control {
+:root .login-form .input-group > .form-control {
   min-width: 0;
   flex: 1 1 auto;
   width: 1%;
@@ -422,11 +422,11 @@
   min-width: 0;
 }
 
-.applicant-registration-form .input-group {
+:root .applicant-registration-form .input-group {
   flex-wrap: nowrap;
 }
 
-.applicant-registration-form .input-group > .form-control {
+:root .applicant-registration-form .input-group > .form-control {
   min-width: 0;
   flex: 1 1 auto;
   width: 1%;
@@ -592,5 +592,26 @@
 @media (prefers-reduced-motion: reduce) {
   .applicant-registration-link {
     transition: none;
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE FIXES
+========================================= */
+
+/* phones in landscape: start at the top so the card is not cut off */
+@media (max-height: 540px) and (orientation: landscape) {
+  .login-page {
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+}
+
+/* notched phones in landscape */
+@supports (padding: max(0px)) {
+  .login-page {
+    padding-left: var(--th-safe-left, 0px);
+    padding-right: var(--th-safe-right, 0px);
   }
 }

@@ -1,5 +1,4 @@
- 
-import { useEffect, useState } from "react";
+ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -274,7 +273,7 @@ function EditJobPage() {
 
   if (isLoading) {
     return (
-      <div className="container py-5 text-center">
+      <div className="th-page th-page-state">
         <div className="spinner-border text-primary" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
@@ -285,7 +284,7 @@ function EditJobPage() {
 
   if (loadError) {
     return (
-      <div className="container py-5">
+      <div className="th-page py-4">
         <div className="alert alert-danger">{loadError}</div>
 
         <Link to="/recruiter/jobs" className="btn btn-outline-primary">
@@ -296,7 +295,7 @@ function EditJobPage() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="th-page">
       <div className="mb-4">
         <Link
           to="/recruiter/jobs"
@@ -306,7 +305,7 @@ function EditJobPage() {
           Back to My Jobs
         </Link>
 
-        <h2 className="fw-bold mt-3">Edit Job</h2>
+        <h2 className="th-view-title mt-3">Edit Job</h2>
 
         <p className="text-muted mb-0">
           Update the details of your job posting.
@@ -315,7 +314,7 @@ function EditJobPage() {
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="card border-0 shadow-sm">
-          <div className="card-body p-4">
+          <div className="card-body p-3 p-md-4">
 
             {updateJobError && (
               <div className="alert alert-danger" role="alert">
@@ -621,7 +620,7 @@ function EditJobPage() {
             </div>
 
             {/* Actions */}
-            <div className="d-flex flex-wrap gap-2 justify-content-end">
+            <div className="th-form-actions th-form-actions-sticky mt-3">
               <button
                 type="button"
                 className="btn btn-outline-secondary"

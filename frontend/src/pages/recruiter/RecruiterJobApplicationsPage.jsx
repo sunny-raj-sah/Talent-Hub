@@ -1,5 +1,4 @@
-
-import {useCallback, useEffect, useState  } from "react";
+ import {useCallback, useEffect, useState  } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -134,7 +133,7 @@ const handleStatusChange = (value) => {
   const pagination = jobApplicationsData?.pagination;
 
   return (
-    <div className="container py-4">
+    <div className="th-page">
       <div className="mb-4">
         <Link
           to="/recruiter/jobs"
@@ -145,9 +144,9 @@ const handleStatusChange = (value) => {
         </Link>
       </div>
 
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div className="th-view-header">
         <div>
-          <h2 className="fw-bold mb-1">Manage Applicants</h2>
+          <h2 className="th-view-title">Manage Applicants</h2>
           <p className="text-muted mb-0">
             {job?.title || "Review and manage applications for this job."}
           </p>
@@ -155,7 +154,7 @@ const handleStatusChange = (value) => {
 
         <button
           type="button"
-          className="btn btn-outline-primary"
+          className="btn btn-outline-primary th-view-action"
           onClick={fetchApplications}
           disabled={isJobApplicationsLoading}
         >
@@ -166,7 +165,7 @@ const handleStatusChange = (value) => {
 
       {jobApplicationsError && (
         <div className="alert alert-danger" role="alert">
-          <div className="d-flex justify-content-between align-items-center gap-2">
+          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
             <span>{jobApplicationsError}</span>
 
             <button

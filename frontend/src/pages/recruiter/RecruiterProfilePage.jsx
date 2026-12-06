@@ -1,5 +1,4 @@
-
-import { useEffect } from "react";
+ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -43,7 +42,7 @@ function RecruiterProfilePage() {
 
   if (isLoading && !profile) {
     return (
-      <div className="container py-5 text-center">
+      <div className="th-page th-page-state">
         <div className="spinner-border text-primary" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
@@ -57,7 +56,7 @@ function RecruiterProfilePage() {
 
   if (error && !profile) {
     return (
-      <div className="container py-5">
+      <div className="th-page py-4">
         <div className="alert alert-danger">
           {error}
 
@@ -74,9 +73,9 @@ function RecruiterProfilePage() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="th-page">
       <div className="mb-4">
-        <h2 className="fw-bold mb-1">Company Profile</h2>
+        <h2 className="th-view-title">Company Profile</h2>
 
         <p className="text-muted mb-0">
           Manage your company identity and introduce your organization to potential applicants.

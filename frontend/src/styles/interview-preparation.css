@@ -1,5 +1,4 @@
-
-/* =========================================
+ /* =========================================
    TALENTHUB - AI INTERVIEW PREPARATION
    Compact and responsive page layout
 ========================================= */
@@ -236,7 +235,7 @@
 .interview-job-option-info small {
   overflow: hidden;
   color: var(--interview-muted);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -269,7 +268,7 @@
   gap: 7px;
   margin-bottom: 4px;
   color: var(--interview-muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.045em;
@@ -300,7 +299,7 @@
   align-items: center;
   gap: 6px 15px;
   color: var(--interview-muted);
-  font-size: 0.71rem;
+  font-size: 0.76rem;
 }
 
 .interview-selected-job-meta span {
@@ -346,13 +345,15 @@
 ========================================= */
 
 @media (max-width: 991.98px) {
+  .interview-selected-job {
+    min-height: 65px;
+  }
+}
+
+@media (max-width: 767.98px) {
   .interview-job-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-  }
-
-  .interview-selected-job {
-    min-height: 65px;
   }
 }
 
@@ -361,13 +362,8 @@
 ========================================= */
 
 @media (max-width: 575.98px) {
-  .interview-preparation-page {
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
   .interview-page-heading {
-    gap: 1opx;
+    gap: 10px;
     margin-bottom: 13px;
   }
 
@@ -384,7 +380,7 @@
   }
 
   .interview-page-heading p {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
 
   .interview-job-panel {
@@ -398,7 +394,7 @@
   }
 
   .interview-job-label {
-    font-size: 0.76rem;
+    font-size: 0.82rem;
   }
 
   .interview-job-input-group,
@@ -407,7 +403,7 @@
   }
 
   .interview-job-input-group .form-control {
-    font-size: 0.76rem;
+    font-size: 16px; /* no iOS zoom on focus */
   }
 
   .interview-selected-job {
@@ -415,16 +411,16 @@
   }
 
   .interview-selected-job-title {
-    font-size: 0.81rem;
+    font-size: 0.86rem;
   }
 
   .interview-selected-job-meta {
     gap: 6px 11px;
-    font-size: 0.67rem;
+    font-size: 0.76rem;
   }
 
   .interview-no-job-selected {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
   }
 }
 
@@ -437,5 +433,31 @@
   .interview-preparation-page *::before,
   .interview-preparation-page *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE FIXES
+========================================= */
+
+/* index.css wraps every .input-group below 480px; keep icon + input +
+   clear button on one line */
+:root .interview-job-input-group.input-group {
+  flex-wrap: nowrap;
+}
+
+:root .interview-job-input-group.input-group > .form-control {
+  flex: 1 1 auto;
+  width: 1%;
+}
+
+@media (pointer: coarse) {
+  .interview-job-option {
+    min-height: 48px;
+  }
+
+  .interview-job-clear-search {
+    width: 44px;
   }
 }

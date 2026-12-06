@@ -1,5 +1,4 @@
-
-import { Link } from "react-router-dom";
+ import { Link } from "react-router-dom";
 
 const getStatusClass = (status) => {
   const normalizedStatus = status?.toUpperCase();
@@ -58,43 +57,43 @@ function ApplicantDashboardApplicationItem({ application }) {
 
   const status = application.status || "PENDING";
 
+  const initial =
+    String(jobTitle).trim().charAt(0).toUpperCase() || "J";
+
+  const companyLabel =
+    typeof companyName === "string" ? companyName : "Company";
+
   return (
-    <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 border-bottom py-3">
-      <div className="flex-grow-1">
-        <h6 className="fw-bold mb-1">{jobTitle}</h6>
+    <Link
+      to={`/applicant/applications/${application._id}`}
+      className="th-list-item"
+    >
+      <span className="th-list-item-avatar" aria-hidden="true">
+        {initial}
+      </span>
 
-        <p className="text-secondary small mb-1">
-          <i className="bi bi-building me-2" />
-          {typeof companyName === "string"
-            ? companyName
-            : "Company"}
-        </p>
+      <span className="th-list-item-body">
+        <span className="th-list-item-title">{jobTitle}</span>
 
-        <p className="text-secondary small mb-0">
-          <i className="bi bi-calendar3 me-2" />
-          Applied on {formatDate(
-            application.createdAt || application.appliedAt
-          )}
-        </p>
-      </div>
+        <span className="th-list-item-sub">
+          {companyLabel} · Applied{" "}
+          {formatDate(application.createdAt || application.appliedAt)}
+        </span>
+      </span>
 
-      <div className="d-flex align-items-center gap-3">
+      <span className="th-list-item-end">
         <span
-          className={`badge rounded-pill px-3 py-2 ${getStatusClass(
-            status
-          )}`}
+          className={`badge rounded-pill px-3 py-2 ${getStatusClass(status)}`}
         >
           {status.replaceAll("_", " ")}
         </span>
 
-        <Link
-          to={`/applicant/applications/${application._id}`}
-          className="btn btn-sm btn-outline-primary"
-        >
-          View
-        </Link>
-      </div>
-    </div>
+        <i
+          className="bi bi-chevron-right th-list-item-chevron"
+          aria-hidden="true"
+        />
+      </span>
+    </Link>
   );
 }
 

@@ -1,5 +1,4 @@
- 
-/* =========================================
+ /* =========================================
    Job Search Card
 ========================================= */
 
@@ -28,6 +27,7 @@
 }
 
 .job-search-control {
+  position: relative; /* anchor for the suggestions dropdown */
   min-width: 0;
   width: 100%;
 }
@@ -45,6 +45,7 @@
 ========================================= */
 
 .job-search-field {
+  position: relative;
   width: 100%;
   min-width: 0;
 }
@@ -383,7 +384,7 @@
    Very Narrow Screens
 ========================================= */
 
-@media (max-width: 360px) {
+@media (max-width: 359.98px) {
   .job-search-card {
     padding: 0.75rem;
   }
@@ -400,5 +401,34 @@
 
   .job-search-clear {
     min-width: 0;
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE FIXES
+========================================= */
+
+/* index.css wraps every .input-group below 480px. The search box must stay
+   on one line (icon + input), so win that rule with more specificity. */
+:root .job-search-input-group.input-group {
+  flex-wrap: nowrap;
+}
+
+:root .job-search-input-group.input-group > .form-control {
+  flex: 1 1 auto;
+  width: 1%;
+}
+
+/* 16px stops iOS from zooming the page when the field is focused */
+@media (max-width: 767.98px) {
+  .job-search-input-group .form-control {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .job-search-suggestion {
+    min-height: 44px;
   }
 }

@@ -1,28 +1,21 @@
+ import { Link } from "react-router-dom";
 
-import { Link } from "react-router-dom";
-
-function RecruiterDashboardQuickLink({
-  to,
-  icon,
-  title,
-  description,
-}) {
+function RecruiterDashboardQuickLink({ to, icon, title, description }) {
   return (
-    <Link
-      to={to}
-      className="card border-0 shadow-sm text-decoration-none h-100"
-    >
-      <div className="card-body p-4">
-        <i className={`bi ${icon} fs-3 text-primary`} />
+    <Link to={to} className="card th-quick-link">
+      <span className="th-quick-link-icon" aria-hidden="true">
+        <i className={`bi ${icon}`} />
+      </span>
 
-        <h6 className="fw-bold text-dark mt-3 mb-1">
-          {title}
-        </h6>
+      <span className="th-quick-link-text">
+        <span className="th-quick-link-title">{title}</span>
+        <span className="th-quick-link-desc">{description}</span>
+      </span>
 
-        <p className="text-secondary small mb-0">
-          {description}
-        </p>
-      </div>
+      <i
+        className="bi bi-chevron-right th-quick-link-arrow"
+        aria-hidden="true"
+      />
     </Link>
   );
 }

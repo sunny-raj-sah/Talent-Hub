@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+ import { useEffect, useState } from "react";
 
 function ApplicantPersonalInfo({
   user,
@@ -46,8 +45,8 @@ function ApplicantPersonalInfo({
   };
 
   return (
-    <div className="card border-0 shadow-sm mb-4">
-      <div className="card-body p-4">
+    <div className="card">
+      <div className="card-body p-3 p-md-4">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h5 className="mb-0">Personal Information</h5>
         </div>
@@ -115,7 +114,7 @@ function ApplicantPersonalInfo({
             </div>
           </div>
 
-          <div className="d-flex justify-content-end mt-4">
+          <div className="th-form-actions mt-4">
             <button
               type="submit"
               className="btn btn-primary"

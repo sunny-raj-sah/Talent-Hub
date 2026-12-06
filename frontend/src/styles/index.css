@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+ @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 /* =========================================
    TALENTHUB - GLOBAL DESIGN SYSTEM
@@ -23,7 +23,7 @@
   --th-font-heading: "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* ---------- Fluid type scale ---------- */
-  --th-fs-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  /* --th-fs-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
   --th-fs-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
   --th-fs-base: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
   --th-fs-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
@@ -32,7 +32,22 @@
   --th-fs-h4: clamp(1.2rem, 1.08rem + 0.6vw, 1.5rem);
   --th-fs-h3: clamp(1.35rem, 1.15rem + 1vw, 1.875rem);
   --th-fs-h2: clamp(1.6rem, 1.25rem + 1.75vw, 2.5rem);
-  --th-fs-h1: clamp(1.9rem, 1.3rem + 3vw, 3.5rem);
+  --th-fs-h1: clamp(1.9rem, 1.3rem + 3vw, 3.5rem); */
+
+
+  /* ---------- Fluid type scale ---------- */
+  --th-fs-xs: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --th-fs-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+  --th-fs-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --th-fs-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+
+  --th-fs-h6: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+  --th-fs-h5: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --th-fs-h4: clamp(1.25rem, 1.15rem + 0.6vw, 1.5rem);
+  --th-fs-h3: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
+  --th-fs-h2: clamp(1.75rem, 1.4rem + 1.75vw, 2.5rem);
+  --th-fs-h1: clamp(2rem, 1.5rem + 3vw, 3.5rem);
+
 
   /* ---------- Fluid spacing ---------- */
   /* side space of every page: ~12px on small phones, up to 32px on desktop */
@@ -268,10 +283,15 @@ iframe {
 
 /* Long words, emails and URLs must not break layouts */
 .text-break-safe,
-td,
-th,
 li {
   overflow-wrap: anywhere;
+}
+
+/* table cells: only break when a word really cannot fit,
+   otherwise normal words get cut in the middle */
+td,
+th {
+  overflow-wrap: break-word;
 }
 
 pre,
@@ -584,5 +604,77 @@ html body #root {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* =========================================
+   MOBILE TYPOGRAPHY
+========================================= */
+
+@media (max-width: 767.98px) {
+  :root {
+    --th-fs-xs: 0.8125rem;   /* 13px */
+    --th-fs-sm: 0.875rem;    /* 14px */
+    --th-fs-base: 1rem;      /* 16px */
+    --th-fs-lg: 1.125rem;    /* 18px */
+
+    --th-fs-h6: 1rem;        /* 16px */
+    --th-fs-h5: 1.125rem;    /* 18px */
+    --th-fs-h4: 1.25rem;     /* 20px */
+    --th-fs-h3: 1.5rem;      /* 24px */
+    --th-fs-h2: 1.75rem;     /* 28px */
+    --th-fs-h1: 2rem;        /* 32px */
+  }
+
+  body {
+    font-size: var(--th-fs-base);
+    line-height: 1.65;
+  }
+
+  p {
+    font-size: var(--th-fs-base);
+    line-height: 1.65;
+  }
+
+  small,
+  .small {
+    font-size: var(--th-fs-sm);
+  }
+
+  .text-muted,
+  .form-text {
+    font-size: var(--th-fs-sm);
+  }
+
+  .form-label,
+  label {
+    font-size: 0.9375rem;
+  }
+
+  .btn {
+    font-size: 0.9375rem;
+  }
+
+  .btn-sm {
+    font-size: 0.875rem;
+  }
+
+  .card-body {
+    font-size: var(--th-fs-base);
+  }
+
+  li {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+}
+
+/* Small phones */
+@media (max-width: 374.98px) {
+  :root {
+    --th-fs-h1: 1.75rem;
+    --th-fs-h2: 1.5rem;
+    --th-fs-h3: 1.375rem;
   }
 }

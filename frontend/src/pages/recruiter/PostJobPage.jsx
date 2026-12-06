@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -182,8 +181,8 @@ function PostJobPage() {
 
   if (createdJob) {
     return (
-      <div className="container py-5">
-        <div className="card border-0 shadow-sm mx-auto text-center p-4"
+      <div className="th-page py-4">
+        <div className="card border-0 shadow-sm mx-auto text-center p-3 p-md-4"
           style={{ maxWidth: "600px" }}
         >
           <div className="mb-3">
@@ -217,10 +216,10 @@ function PostJobPage() {
   }
 
   return (
-    <div className="container py-4">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div className="th-page">
+      <div className="th-view-header">
         <div>
-          <h2 className="fw-bold mb-1">Post a Job</h2>
+          <h2 className="th-view-title th-view-title-dup">Post a Job</h2>
           <p className="text-muted mb-0">
             Create a job listing to find the right candidates.
           </p>
@@ -228,7 +227,7 @@ function PostJobPage() {
 
         <Link
           to="/recruiter/jobs"
-          className="btn btn-outline-secondary"
+          className="btn btn-outline-secondary th-view-action"
         >
           <i className="bi bi-arrow-left me-2" />
           Back to My Jobs
@@ -236,8 +235,8 @@ function PostJobPage() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body p-4">
+        <div className="card border-0 shadow-sm mb-3 mb-md-4">
+          <div className="card-body p-3 p-md-4">
             <h5 className="fw-bold mb-4">Basic Information</h5>
 
             <div className="mb-4">
@@ -296,8 +295,8 @@ function PostJobPage() {
           </div>
         </div>
 
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body p-4">
+        <div className="card border-0 shadow-sm mb-3 mb-md-4">
+          <div className="card-body p-3 p-md-4">
             <JobSalaryFields
               salary={salary}
               setSalary={setSalary}
@@ -310,8 +309,8 @@ function PostJobPage() {
           </div>
         </div>
 
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body p-4">
+        <div className="card border-0 shadow-sm mb-3 mb-md-4">
+          <div className="card-body p-3 p-md-4">
             <JobExperienceFields
               experience={experience}
               setExperience={setExperience}
@@ -323,8 +322,8 @@ function PostJobPage() {
           </div>
         </div>
 
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body p-4">
+        <div className="card border-0 shadow-sm mb-3 mb-md-4">
+          <div className="card-body p-3 p-md-4">
             <JobDetailsFields
               formData={formData}
               setFormData={setFormData}
@@ -333,8 +332,8 @@ function PostJobPage() {
           </div>
         </div>
 
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body p-4">
+        <div className="card border-0 shadow-sm mb-3 mb-md-4">
+          <div className="card-body p-3 p-md-4">
             <JobDeadlineField
               deadline={deadline}
               setDeadline={setDeadline}
@@ -349,7 +348,7 @@ function PostJobPage() {
           </div>
         )}
 
-        <div className="d-flex justify-content-end gap-2 mb-5">
+        <div className="th-form-actions th-form-actions-sticky mb-4">
           <Link
             to="/recruiter/jobs"
             className="btn btn-outline-secondary"

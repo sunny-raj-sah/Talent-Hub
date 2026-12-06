@@ -1,5 +1,4 @@
- 
-/* =========================================
+ /* =========================================
    JOB FILTERS
    All screens: floating button + responsive drawer
 
@@ -20,7 +19,7 @@
   --job-filter-pad: 20px;
 
   /* Adjust this value to control distance below navbar */
-  --job-filter-top-offset: 85px;
+  --job-filter-top-offset: calc(var(--th-public-nav-height, 76px) + 12px);
 }
 
 /* =========================================
@@ -32,7 +31,7 @@
   position: fixed;
 
   top: var(--job-filter-top-offset);
-  right: 24px;
+  right: calc(24px + env(safe-area-inset-right, 0px));
 
   left: auto;
   bottom: auto;
@@ -100,6 +99,7 @@
 
   width: min(440px, 42vw);
   min-width: 340px;
+  max-width: 100vw;
 
   height: 100vh;
   height: 100dvh;
@@ -314,10 +314,6 @@
 ========================================= */
 
 @media (min-width: 768px) and (max-width: 991.98px) {
-  :root {
-    --job-filter-top-offset: 90px;
-  }
-
   .job-filter-floating-toggle {
     right: 16px;
   }
@@ -351,11 +347,14 @@
 @media (max-width: 767.98px) {
   :root {
     --job-filter-pad: 16px;
-    --job-filter-top-offset: 80px;
   }
 
+  /* phones: button sits at the bottom-right (thumb reach) and
+     no longer covers the page title, sort box or card badges */
   .job-filter-floating-toggle {
-    right: 12px;
+    top: auto;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   .job-filter-drawer {
@@ -416,11 +415,10 @@
 @media (max-width: 359.98px) {
   :root {
     --job-filter-pad: 12px;
-    --job-filter-top-offset: 76px;
   }
 
   .job-filter-floating-toggle {
-    right: 10px;
+    right: calc(10px + env(safe-area-inset-right, 0px));
   }
 
   .job-filter-floating-toggle button {
@@ -486,5 +484,30 @@
 
   .job-filter-floating-toggle button {
     transition: none;
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE FIXES
+========================================= */
+
+/* page behind the open drawer does not scroll */
+body:has(.job-filter-drawer) {
+  overflow: hidden;
+}
+
+/* big touch target for the toggle on touch screens */
+@media (pointer: coarse) {
+  .job-filter-floating-toggle button {
+    min-height: 48px;
+  }
+}
+
+/* short landscape phones: smaller button so it does not cover results */
+@media (max-height: 480px) {
+  .job-filter-floating-toggle button {
+    min-height: 40px;
+    padding: 6px 14px;
   }
 }

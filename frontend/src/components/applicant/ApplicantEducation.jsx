@@ -1,552 +1,225 @@
+ import { useEffect, useState, useRef } from "react";
 
-// import { useEffect, useRef,useState } from "react";
-
-// const initialEducation = {
-//   institution: "",
-//   degree: "",
-//   fieldOfStudy: "",
-//   startYear: "",
-//   endYear: "",
-//   description: "",
-// };
-
-// function ApplicantEducation({ profile, onSave, isUpdating }) {
-//   const [educationList, setEducationList] = useState([]);
-//   const [formData, setFormData] = useState(initialEducation);
-//   const [editingId, setEditingId] = useState(null);
-//   const [showForm, setShowForm] = useState(false);
-// const formRef = useRef(null);
-// const firstFieldRef = useRef(null);
-
-
-// useEffect(() => {
-//   if (showForm) {
-//     formRef.current?.scrollIntoView({
-//       behavior: "smooth",
-//       block: "center",
-//     });
-
-//     firstFieldRef.current?.focus({ preventScroll: true });
-//   }
-// }, [showForm]);
-
-
-//   useEffect(() => {
-//     queueMicrotask(() => {
-//       setEducationList(profile?.education || []);
-//     });
-//   }, [profile]);
-
-//   const handleChange = (event) => {
-//     const { name, value } = event.target;
-
-//     setFormData((prev) => ({
-//       ...prev,
-//       [name]: value,
-//     }));
-//   };
-
-//   const resetForm = () => {
-//     setFormData(initialEducation);
-//     setEditingId(null);
-//     setShowForm(false);
-//   };
-
-//   const handleEdit = (education) => {
-//     setFormData({
-//       ...initialEducation,
-//       ...education,
-//       startYear: education.startYear || "",
-//       endYear: education.endYear || "",
-//     });
-
-//     setEditingId(education._id);
-//     setShowForm(true);
-//   };
-
-//   const handleSubmit = (event) => {
-//     event.preventDefault();
-
-//     const educationData = {
-//       institution: formData.institution.trim(),
-//       degree: formData.degree.trim(),
-//       fieldOfStudy: formData.fieldOfStudy.trim(),
-//       startYear: Number(formData.startYear),
-//       endYear: formData.endYear
-//         ? Number(formData.endYear)
-//         : undefined,
-//       description: formData.description.trim(),
-//     };
-
-//     let updatedEducation;
-
-//     if (editingId) {
-//       updatedEducation = educationList.map((item) =>
-//         item._id === editingId
-//           ? { ...educationData, _id: editingId }
-//           : item
-//       );
-//     } else {
-//       updatedEducation = [...educationList, educationData];
-//     }
-
-//     setEducationList(updatedEducation);
-//     resetForm();
-//   };
-
-//   const handleRemove = (educationId) => {
-//     setEducationList((prev) =>
-//       prev.filter((item) => item._id !== educationId)
-//     );
-//   };
-
-//   const handleSave = () => {
-//     onSave({
-//       education: educationList.map((education) => ({
-//         institution: education.institution,
-//         degree: education.degree,
-//         fieldOfStudy: education.fieldOfStudy,
-//         startYear: Number(education.startYear),
-//         endYear: education.endYear
-//           ? Number(education.endYear)
-//           : undefined,
-//         description: education.description,
-//       })),
-//     });
-//   };
-
-//   return (
-//     <div className="card border-0 shadow-sm">
-//       <div className="card-body p-4">
-//         <div className="d-flex justify-content-between align-items-center mb-3">
-//           <div>
-//             <h5 className="card-title mb-1">Education</h5>
-//             <p className="text-muted small mb-0">
-//               Add your academic qualifications and educational background.
-//             </p>
-//           </div>
-
-//           <button
-//             type="button"
-//             className="btn btn-outline-primary btn-sm"
-//             onClick={() => {
-//               setFormData(initialEducation);
-//               setEditingId(null);
-//               setShowForm(true);
-//             }}
-//           >
-//             Add Education
-//           </button>
-//         </div>
-
-//         {educationList.length === 0 && !showForm && (
-//           <p className="text-muted small">
-//             No education details added yet.
-//           </p>
-//         )}
-
-//         {educationList.map((education) => (
-//           <div
-//             key={
-//               education._id ||
-//               `${education.institution}-${education.degree}-${education.startYear}`
-//             }
-//             className="border rounded p-3 mb-3"
-//           >
-//             <div className="d-flex justify-content-between gap-3">
-//               <div>
-//                 <h6 className="mb-1">{education.institution}</h6>
-
-//                 <p className="text-muted small mb-1">
-//                   {education.degree}
-//                   {education.fieldOfStudy &&
-//                     ` · ${education.fieldOfStudy}`}
-//                 </p>
-
-//                 <small className="text-muted">
-//                   {education.startYear || "Start year not specified"}
-//                   {" – "}
-//                   {education.endYear || "Present"}
-//                 </small>
-
-//                 {education.description && (
-//                   <p className="small mt-2 mb-0">
-//                     {education.description}
-//                   </p>
-//                 )}
-//               </div>
-
-//               <div className="d-flex gap-2 align-items-start">
-//                 <button
-//                   type="button"
-//                   className="btn btn-sm btn-outline-secondary"
-//                   onClick={() => handleEdit(education)}
-//                 >
-//                   Edit
-//                 </button>
-
-//                 <button
-//                   type="button"
-//                   className="btn btn-sm btn-outline-danger"
-//                   onClick={() => handleRemove(education._id)}
-//                 >
-//                   Remove
-//                 </button>
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-
-//         {showForm && (
-//           <form
-//              ref={formRef}
-//           className="border rounded p-3 mt-3"
-//             onSubmit={handleSubmit}
-//           >
-//             <h6 className="mb-3">
-//               {editingId ? "Edit Education" : "Add Education"}
-//             </h6>
-
-//             <div className="row g-3">
-//               <div className="col-md-6">
-//                 <label className="form-label">
-//                   Institution *
-//                 </label>
-//                 <input
-//                   ref={firstFieldRef}
-//                   type="text"
-//                   className="form-control"
-//                   name="institution"
-//                   value={formData.institution}
-//                   onChange={handleChange}
-//                   maxLength={150}
-//                   required
-//                 />
-//               </div>
-
-//               <div className="col-md-6">
-//                 <label className="form-label">Degree *</label>
-//                 <input
-//                   type="text"
-//                   className="form-control"
-//                   name="degree"
-//                   value={formData.degree}
-//                   onChange={handleChange}
-//                   maxLength={100}
-//                   required
-//                 />
-//               </div>
-
-//               <div className="col-md-6">
-//                 <label className="form-label">Field of Study</label>
-//                 <input
-//                   type="text"
-//                   className="form-control"
-//                   name="fieldOfStudy"
-//                   value={formData.fieldOfStudy}
-//                   onChange={handleChange}
-//                   maxLength={100}
-//                 />
-//               </div>
-
-//               <div className="col-md-3">
-//                 <label className="form-label">Start Year *</label>
-//                 <input
-//                   type="number"
-//                   className="form-control"
-//                   name="startYear"
-//                   value={formData.startYear}
-//                   onChange={handleChange}
-//                   min="1950"
-//                   max="2100"
-//                   required
-//                 />
-//               </div>
-
-//               <div className="col-md-3">
-//                 <label className="form-label">End Year</label>
-//                 <input
-//                   type="number"
-//                   className="form-control"
-//                   name="endYear"
-//                   value={formData.endYear}
-//                   onChange={handleChange}
-//                   min="1950"
-//                   max="2100"
-//                 />
-//               </div>
-
-//               <div className="col-12">
-//                 <label className="form-label">Description</label>
-//                 <textarea
-//                   className="form-control"
-//                   name="description"
-//                   rows="3"
-//                   maxLength={1000}
-//                   value={formData.description}
-//                   onChange={handleChange}
-//                 />
-//               </div>
-//             </div>
-
-//             <div className="d-flex gap-2 mt-3">
-//               <button
-//                 type="submit"
-//                 className="btn btn-primary btn-sm"
-//               >
-//                 {editingId ? "Update Entry" : "Add Entry"}
-//               </button>
-
-//               <button
-//                 type="button"
-//                 className="btn btn-outline-secondary btn-sm"
-//                 onClick={resetForm}
-//               >
-//                 Cancel
-//               </button>
-//             </div>
-//           </form>
-//         )}
-
-//         <div className="d-flex justify-content-end mt-4">
-//           <button
-//             type="button"
-//             className="btn btn-primary"
-//             onClick={handleSave}
-//             disabled={isUpdating}
-//           >
-//             {isUpdating ? "Saving..." : "Save Education"}
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default ApplicantEducation;
-// ----------------------------------------------------------------------
-
-import { useEffect, useRef, useState } from "react";
-
-const initialEducation = {
-  institution: "",
-  degree: "",
-  fieldOfStudy: "",
-  startYear: "",
-  endYear: "",
+const initialExperience = {
+  jobTitle: "",
+  company: "",
+  employmentType: "FULL_TIME",
+  location: "",
+  startDate: "",
+  endDate: "",
+  currentlyWorking: false,
   description: "",
 };
 
-function ApplicantEducation({ profile, onSave, isUpdating }) {
-  const [educationList, setEducationList] = useState([]);
-  const [formData, setFormData] = useState(initialEducation);
+function ApplicantExperience({ profile, onSave, isUpdating }) {
+  const [experiences, setExperiences] = useState([]);
+  const [formData, setFormData] = useState(initialExperience);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState({});
 
-  // Form and input refs
-  const formRef = useRef(null);
-  const firstFieldRef = useRef(null);
-  const institutionRef = useRef(null);
-  const degreeRef = useRef(null);
-  const startYearRef = useRef(null);
-  const endYearRef = useRef(null);
+  const startDateRef = useRef(null);
+const endDateRef = useRef(null);
 
-  const fieldRefs = {
-    institution: institutionRef,
-    degree: degreeRef,
-    startYear: startYearRef,
-    endYear: endYearRef,
-  };
+const [fieldErrors, setFieldErrors] = useState({});
 
-  useEffect(() => {
-    if (showForm) {
-      formRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+const formRef = useRef(null);
+const firstFieldRef = useRef(null);
 
-      firstFieldRef.current?.focus({ preventScroll: true });
-    }
-  }, [showForm]);
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      setEducationList(profile?.education || []);
-    });
-  }, [profile]);
-
-  // Focus and scroll to the first invalid field
-  const focusInvalidField = (errors) => {
-    const firstInvalidField = Object.keys(errors)[0];
-    const inputRef = fieldRefs[firstInvalidField];
-
-    inputRef?.current?.scrollIntoView({
+useEffect(() => {
+  if (showForm) {
+    formRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "center",
     });
 
-    inputRef?.current?.focus({ preventScroll: true });
-  };
+    firstFieldRef.current?.focus({ preventScroll: true });
+  }
+}, [showForm]);
 
-  // Education validation
-  const validateEducation = () => {
-    const errors = {};
+useEffect(() => {
+  if (showForm && fieldErrors.endDate) {
+    endDateRef.current?.focus();
+  }
+}, [showForm, fieldErrors.endDate]);
 
-    const institution = formData.institution.trim();
-    const degree = formData.degree.trim();
-    const startYear = Number(formData.startYear);
-    const endYear = formData.endYear
-      ? Number(formData.endYear)
-      : null;
+  useEffect(() => {
+    queueMicrotask(() => {
+      setExperiences(
+        (profile?.experience || []).map((item) => ({
+          ...item,
+          startDate: item.startDate
+            ? item.startDate.slice(0, 10)
+            : "",
+          endDate: item.endDate
+            ? item.endDate.slice(0, 10)
+            : "",
+        }))
+      );
+    });
+  }, [profile]);
 
-    if (!institution) {
-      errors.institution = "Institution name is required.";
-    }
+  // const handleChange = (event) => {
+  //   const { name, value, type, checked } = event.target;
 
-    if (!degree) {
-      errors.degree = "Degree is required.";
-    }
-
-    if (!formData.startYear) {
-      errors.startYear = "Start year is required.";
-    } else if (
-      !Number.isInteger(startYear) ||
-      startYear < 1950 ||
-      startYear > 2100
-    ) {
-      errors.startYear = "Enter a valid start year between 1950 and 2100.";
-    }
-
-    if (formData.endYear) {
-      if (
-        !Number.isInteger(endYear) ||
-        endYear < 1950 ||
-        endYear > 2100
-      ) {
-        errors.endYear = "Enter a valid end year between 1950 and 2100.";
-      } else if (
-        formData.startYear &&
-        Number.isInteger(startYear) &&
-        endYear < startYear
-      ) {
-        errors.endYear = "End year cannot be earlier than start year.";
-      }
-    }
-
-    setFieldErrors(errors);
-
-    if (Object.keys(errors).length > 0) {
-      focusInvalidField(errors);
-      return false;
-    }
-
-    return true;
-  };
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     [name]: type === "checkbox" ? checked : value,
+  //     ...(name === "currentlyWorking" && checked
+  //       ? { endDate: "" }
+  //       : {}),
+  //   }));
+  // };
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
+  const { name, value, type, checked } = event.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  setFormData((prev) => ({
+    ...prev,
+    [name]: type === "checkbox" ? checked : value,
+    ...(name === "currentlyWorking" && checked
+      ? { endDate: "" }
+      : {}),
+  }));
 
-    setFieldErrors((prev) => {
-      const updatedErrors = { ...prev };
-
-      delete updatedErrors[name];
-
-      // Clear the end year comparison error when either year changes.
-      if (name === "startYear" || name === "endYear") {
-        delete updatedErrors.endYear;
-      }
-
-      return updatedErrors;
-    });
-  };
+  setFieldErrors((prev) => ({
+    ...prev,
+    [name]: "",
+    ...(name === "startDate" || name === "endDate"
+      ? { startDate: "", endDate: "" }
+      : {}),
+  }));
+};
 
   const resetForm = () => {
-    setFormData(initialEducation);
+    setFormData(initialExperience);
     setEditingId(null);
-    setFieldErrors({});
+      setFieldErrors({});
     setShowForm(false);
   };
 
-  const handleEdit = (education) => {
+  const handleEdit = (experience) => {
     setFormData({
-      ...initialEducation,
-      ...education,
-      startYear: education.startYear || "",
-      endYear: education.endYear || "",
+      ...initialExperience,
+      ...experience,
     });
 
-    setFieldErrors({});
-    setEditingId(education._id);
+    setEditingId(experience._id);
     setShowForm(true);
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
 
-    if (!validateEducation()) return;
+  const validateExperience = (data) => {
+  const errors = {};
 
-    const educationData = {
-      institution: formData.institution.trim(),
-      degree: formData.degree.trim(),
-      fieldOfStudy: formData.fieldOfStudy.trim(),
-      startYear: Number(formData.startYear),
-      endYear: formData.endYear
-        ? Number(formData.endYear)
-        : undefined,
-      description: formData.description.trim(),
-    };
+  if (
+    !data.currentlyWorking &&
+    data.startDate &&
+    data.endDate &&
+    data.endDate < data.startDate
+  ) {
+    errors.endDate = "End date cannot be earlier than start date.";
+  }
 
-    let updatedEducation;
+  setFieldErrors(errors);
 
-    if (editingId) {
-      updatedEducation = educationList.map((item) =>
-        item._id === editingId
-          ? { ...educationData, _id: editingId }
-          : item
-      );
-    } else {
-      updatedEducation = [...educationList, educationData];
-    }
+  return Object.keys(errors).length === 0;
+};
 
-    setEducationList(updatedEducation);
-    resetForm();
+
+  // const handleSubmit = (event) => {
+  //   event.preventDefault();
+
+  //   const experienceData = {
+  //     ...formData,
+  //     jobTitle: formData.jobTitle.trim(),
+  //     company: formData.company.trim(),
+  //     location: formData.location.trim(),
+  //     description: formData.description.trim(),
+  //     endDate: formData.currentlyWorking
+  //       ? ""
+  //       : formData.endDate,
+  //   };
+
+  //   let updatedExperiences;
+
+  //   if (editingId) {
+  //     updatedExperiences = experiences.map((item) =>
+  //       item._id === editingId
+  //         ? { ...experienceData, _id: editingId }
+  //         : item
+  //     );
+  //   } else {
+  //     updatedExperiences = [...experiences, experienceData];
+  //   }
+
+  //   setExperiences(updatedExperiences);
+  //   resetForm();
+  // };
+const handleSubmit = (event) => {
+  event.preventDefault();
+
+  if (!validateExperience(formData)) {
+    return;
+  }
+
+  const experienceData = {
+    ...formData,
+    jobTitle: formData.jobTitle.trim(),
+    company: formData.company.trim(),
+    location: formData.location.trim(),
+    description: formData.description.trim(),
+    endDate: formData.currentlyWorking
+      ? ""
+      : formData.endDate,
   };
 
-  const handleRemove = (educationId) => {
-    setEducationList((prev) =>
-      prev.filter((item) => item._id !== educationId)
+  let updatedExperiences;
+
+  if (editingId) {
+    updatedExperiences = experiences.map((item) =>
+      item._id === editingId
+        ? { ...experienceData, _id: editingId }
+        : item
+    );
+  } else {
+    updatedExperiences = [...experiences, experienceData];
+  }
+
+  setExperiences(updatedExperiences);
+  setFieldErrors({});
+  resetForm();
+};
+  const handleRemove = (experienceId) => {
+    setExperiences((prev) =>
+      prev.filter((item) => item._id !== experienceId)
     );
   };
 
   const handleSave = () => {
-    onSave({
-      education: educationList.map((education) => ({
-        institution: education.institution,
-        degree: education.degree,
-        fieldOfStudy: education.fieldOfStudy,
-        startYear: Number(education.startYear),
-        endYear: education.endYear
-          ? Number(education.endYear)
-          : undefined,
-        description: education.description,
-      })),
-    });
-  };
+  onSave({
+    experience: experiences.map((experience) => {
+      return {
+        jobTitle: experience.jobTitle,
+        company: experience.company,
+        employmentType: experience.employmentType,
+        location: experience.location,
+        startDate: experience.startDate,
+        endDate: experience.endDate,
+        currentlyWorking: experience.currentlyWorking,
+        description: experience.description,
+      };
+    }),
+  });
+};
 
   return (
     <div className="card border-0 shadow-sm">
-      <div className="card-body p-4">
-        <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="card-body p-3 p-md-4">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <h5 className="card-title mb-1">Education</h5>
+            <h5 className="card-title mb-1">Work Experience</h5>
             <p className="text-muted small mb-0">
-              Add your academic qualifications and educational background.
+              Add your previous and current work experience.
             </p>
           </div>
 
@@ -554,58 +227,55 @@ function ApplicantEducation({ profile, onSave, isUpdating }) {
             type="button"
             className="btn btn-outline-primary btn-sm"
             onClick={() => {
-              setFormData(initialEducation);
+              setFormData(initialExperience);
               setEditingId(null);
-              setFieldErrors({});
+               setFieldErrors({});
               setShowForm(true);
             }}
           >
-            Add Education
+            Add Experience
           </button>
         </div>
 
-        {educationList.length === 0 && !showForm && (
+        {experiences.length === 0 && !showForm && (
           <p className="text-muted small">
-            No education details added yet.
+            No work experience added yet.
           </p>
         )}
 
-        {educationList.map((education) => (
+        {experiences.map((experience) => (
           <div
-            key={
-              education._id ||
-              `${education.institution}-${education.degree}-${education.startYear}`
-            }
-            className="border rounded p-3 mb-3"
+            key={experience._id || `${experience.jobTitle}-${experience.company}`}
+            className="th-entry"
           >
-            <div className="d-flex justify-content-between gap-3">
-              <div>
-                <h6 className="mb-1">{education.institution}</h6>
-
+            <div className="th-entry-row">
+              <div className="min-w-0">
+                <h6 className="mb-1">{experience.jobTitle}</h6>
                 <p className="text-muted small mb-1">
-                  {education.degree}
-                  {education.fieldOfStudy &&
-                    ` · ${education.fieldOfStudy}`}
+                  {experience.company}
+                  {experience.location && ` · ${experience.location}`}
                 </p>
-
                 <small className="text-muted">
-                  {education.startYear || "Start year not specified"}
+                  {experience.employmentType.replaceAll("_", " ")}
+                  {" · "}
+                  {experience.startDate || "Start date not specified"}
                   {" – "}
-                  {education.endYear || "Present"}
+                  {experience.currentlyWorking
+                    ? "Present"
+                    : experience.endDate || "End date not specified"}
                 </small>
-
-                {education.description && (
+                {experience.description && (
                   <p className="small mt-2 mb-0">
-                    {education.description}
+                    {experience.description}
                   </p>
                 )}
               </div>
 
-              <div className="d-flex gap-2 align-items-start">
+              <div className="th-entry-actions">
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-secondary"
-                  onClick={() => handleEdit(education)}
+                  onClick={() => handleEdit(experience)}
                 >
                   Edit
                 </button>
@@ -613,7 +283,7 @@ function ApplicantEducation({ profile, onSave, isUpdating }) {
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => handleRemove(education._id)}
+                  onClick={() => handleRemove(experience._id)}
                 >
                   Remove
                 </button>
@@ -624,143 +294,174 @@ function ApplicantEducation({ profile, onSave, isUpdating }) {
 
         {showForm && (
           <form
-            ref={formRef}
-            className="border rounded p-3 mt-3"
+            ref={formRef}  
+          className="th-subform"
             onSubmit={handleSubmit}
-            noValidate
           >
             <h6 className="mb-3">
-              {editingId ? "Edit Education" : "Add Education"}
+              {editingId ? "Edit Experience" : "Add Experience"}
             </h6>
 
             <div className="row g-3">
-              {/* Institution */}
               <div className="col-md-6">
-                <label className="form-label">
-                  Institution *
-                </label>
+                <label className="form-label">Job Title *</label>
                 <input
-                  ref={(element) => {
-                    firstFieldRef.current = element;
-                    institutionRef.current = element;
-                  }}
+                 ref={firstFieldRef}
                   type="text"
-                  className={`form-control ${
-                    fieldErrors.institution ? "is-invalid" : ""
-                  }`}
-                  name="institution"
-                  value={formData.institution}
-                  onChange={handleChange}
-                  maxLength={150}
-                  aria-invalid={Boolean(fieldErrors.institution)}
-                />
-                {fieldErrors.institution && (
-                  <div className="invalid-feedback">
-                    {fieldErrors.institution}
-                  </div>
-                )}
-              </div>
-
-              {/* Degree */}
-              <div className="col-md-6">
-                <label className="form-label">Degree *</label>
-                <input
-                  ref={degreeRef}
-                  type="text"
-                  className={`form-control ${
-                    fieldErrors.degree ? "is-invalid" : ""
-                  }`}
-                  name="degree"
-                  value={formData.degree}
+                  className="form-control"
+                  name="jobTitle"
+                  value={formData.jobTitle}
                   onChange={handleChange}
                   maxLength={100}
-                  aria-invalid={Boolean(fieldErrors.degree)}
+                  required
                 />
-                {fieldErrors.degree && (
-                  <div className="invalid-feedback">
-                    {fieldErrors.degree}
-                  </div>
-                )}
               </div>
 
-              {/* Field of Study */}
               <div className="col-md-6">
-                <label className="form-label">Field of Study</label>
+                <label className="form-label">Company *</label>
                 <input
                   type="text"
                   className="form-control"
-                  name="fieldOfStudy"
-                  value={formData.fieldOfStudy}
+                  name="company"
+                  value={formData.company}
+                  onChange={handleChange}
+                  maxLength={100}
+                  required
+                />
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label">Employment Type</label>
+                <select
+                  className="form-select"
+                  name="employmentType"
+                  value={formData.employmentType}
+                  onChange={handleChange}
+                >
+                  <option value="FULL_TIME">Full Time</option>
+                  <option value="PART_TIME">Part Time</option>
+                  <option value="INTERNSHIP">Internship</option>
+                  <option value="CONTRACT">Contract</option>
+                  <option value="FREELANCE">Freelance</option>
+                </select>
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label">Location</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  name="location"
+                  value={formData.location}
                   onChange={handleChange}
                   maxLength={100}
                 />
               </div>
 
-              {/* Start Year */}
-              <div className="col-md-3">
-                <label className="form-label">Start Year *</label>
+              {/* <div className="col-md-6">
+                <label className="form-label">Start Date</label>
                 <input
-                  ref={startYearRef}
-                  type="number"
-                  className={`form-control ${
-                    fieldErrors.startYear ? "is-invalid" : ""
-                  }`}
-                  name="startYear"
-                  value={formData.startYear}
+                  type="date"
+                  className="form-control"
+                  name="startDate"
+                  value={formData.startDate}
                   onChange={handleChange}
-                  min="1950"
-                  max="2100"
-                  aria-invalid={Boolean(fieldErrors.startYear)}
                 />
-                {fieldErrors.startYear && (
-                  <div className="invalid-feedback">
-                    {fieldErrors.startYear}
-                  </div>
-                )}
+              </div> */}
+
+<div className="col-md-6">
+  <label className="form-label">Start Date</label>
+
+  <input
+    ref={startDateRef}
+    type="date"
+    className={`form-control ${
+      fieldErrors.startDate ? "is-invalid" : ""
+    }`}
+    name="startDate"
+    value={formData.startDate}
+    onChange={handleChange}
+    aria-invalid={Boolean(fieldErrors.startDate)}
+  />
+
+  {fieldErrors.startDate && (
+    <div className="invalid-feedback">
+      {fieldErrors.startDate}
+    </div>
+  )}
+</div>
+
+              {/* <div className="col-md-6">
+                <label className="form-label">End Date</label>
+                <input
+                  type="date"
+                  className="form-control"
+                  name="endDate"
+                  value={formData.endDate}
+                  onChange={handleChange}
+                  disabled={formData.currentlyWorking}
+                />
+              </div> */}
+              <div className="col-md-6">
+  <label className="form-label">End Date</label>
+
+  <input
+    ref={endDateRef}
+    type="date"
+    className={`form-control ${
+      fieldErrors.endDate ? "is-invalid" : ""
+    }`}
+    name="endDate"
+    value={formData.endDate}
+    onChange={handleChange}
+    disabled={formData.currentlyWorking}
+    aria-invalid={Boolean(fieldErrors.endDate)}
+    aria-describedby={
+      fieldErrors.endDate ? "endDateError" : undefined
+    }
+  />
+
+  {fieldErrors.endDate && (
+    <div id="endDateError" className="invalid-feedback">
+      {fieldErrors.endDate}
+    </div>
+  )}
+</div>
+
+              <div className="col-12">
+                <div className="form-check">
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    id="currentlyWorking"
+                    name="currentlyWorking"
+                    checked={formData.currentlyWorking}
+                    onChange={handleChange}
+                  />
+                  <label
+                    className="form-check-label"
+                    htmlFor="currentlyWorking"
+                  >
+                    I currently work here
+                  </label>
+                </div>
               </div>
 
-              {/* End Year */}
-              <div className="col-md-3">
-                <label className="form-label">End Year</label>
-                <input
-                  ref={endYearRef}
-                  type="number"
-                  className={`form-control ${
-                    fieldErrors.endYear ? "is-invalid" : ""
-                  }`}
-                  name="endYear"
-                  value={formData.endYear}
-                  onChange={handleChange}
-                  min="1950"
-                  max="2100"
-                  aria-invalid={Boolean(fieldErrors.endYear)}
-                />
-                {fieldErrors.endYear && (
-                  <div className="invalid-feedback">
-                    {fieldErrors.endYear}
-                  </div>
-                )}
-              </div>
-
-              {/* Description */}
               <div className="col-12">
                 <label className="form-label">Description</label>
                 <textarea
                   className="form-control"
                   name="description"
                   rows="3"
-                  maxLength={1000}
+                  maxLength={2000}
                   value={formData.description}
                   onChange={handleChange}
                 />
               </div>
             </div>
 
-            <div className="d-flex gap-2 mt-3">
-              <button
-                type="submit"
-                className="btn btn-primary btn-sm"
-              >
+            <div className="th-form-actions th-form-actions-start mt-3">
+              <button type="submit" className="btn btn-primary btn-sm">
                 {editingId ? "Update Entry" : "Add Entry"}
               </button>
 
@@ -775,14 +476,14 @@ function ApplicantEducation({ profile, onSave, isUpdating }) {
           </form>
         )}
 
-        <div className="d-flex justify-content-end mt-4">
+        <div className="th-form-actions mt-4">
           <button
             type="button"
             className="btn btn-primary"
             onClick={handleSave}
             disabled={isUpdating}
           >
-            {isUpdating ? "Saving..." : "Save Education"}
+            {isUpdating ? "Saving..." : "Save Experience"}
           </button>
         </div>
       </div>
@@ -790,4 +491,4 @@ function ApplicantEducation({ profile, onSave, isUpdating }) {
   );
 }
 
-export default ApplicantEducation;
+export default ApplicantExperience;

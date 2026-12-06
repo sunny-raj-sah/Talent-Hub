@@ -1,5 +1,4 @@
-
-import { useEffect } from "react";
+ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -47,7 +46,7 @@ function ApplicantProfilePage() {
 
   if (isLoading && !profile) {
     return (
-      <div className="container py-5 text-center">
+      <div className="th-page th-page-state">
         <div className="spinner-border text-primary" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
@@ -58,7 +57,7 @@ function ApplicantProfilePage() {
 
   if (error && !profile) {
     return (
-      <div className="container py-5">
+      <div className="th-page py-4">
         <div className="alert alert-danger">
           {error}
           <button
@@ -74,9 +73,9 @@ function ApplicantProfilePage() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="th-page">
       <div className="mb-4">
-        <h2 className="fw-bold mb-1">My Profile</h2>
+        <h2 className="th-view-title th-view-title-dup">My Profile</h2>
         <p className="text-muted mb-0">
           Manage your personal information, skills, experience, and education.
         </p>
@@ -117,7 +116,9 @@ function ApplicantProfilePage() {
           onSave={handleSave}
           isUpdating={isUpdating}
         />
-<ApplicantResume user={user} profile={profile} />
+
+        <ApplicantResume user={user} profile={profile} />
+
         <ApplicantSkills
           profile={profile}
           onSave={handleSave}
