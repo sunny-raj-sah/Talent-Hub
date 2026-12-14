@@ -56,7 +56,10 @@ const connectDB = async () => {
         );
 
         throw error;
-      });
+      }
+      
+    );
+      
   }
 
   return connectionPromise;
