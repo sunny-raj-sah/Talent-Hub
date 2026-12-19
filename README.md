@@ -1,4 +1,4 @@
-  # TalentHub — AI-Powered Hiring Platform
+  # TalentHub 
 
 **A full-stack recruitment platform built to streamline hiring workflows through secure architecture, AI-assisted candidate evaluation, and asynchronous background processing.**
 
