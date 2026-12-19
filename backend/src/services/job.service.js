@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 
 import mongoose from "mongoose";
 import Job from "../models/Job.js";
@@ -6,6 +7,10 @@ import RecruiterProfile from "../models/RecruiterProfile.js";
 import Application from "../models/Application.js";
 import Bookmark from "../models/Bookmark.js";
 
+ import {
+  getOrSetCache,
+  deleteCacheByPattern,
+} from "../utils/cache.utils.js";
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -35,12 +40,18 @@ const validateObjectId = (id) => {
   }
 };
 
+ const invalidatePublicJobCache = async () => {
+  await deleteCacheByPattern("jobs:list:*");
+};
+
 // Create a new job.
 export const createJob = async (recruiterId, jobData) => {
   const job = await Job.create({
     ...jobData,
     recruiter: recruiterId,
   });
+
+await invalidatePublicJobCache();
 
   return job;
 };
@@ -63,6 +74,8 @@ export const updateJob = async (jobId, recruiterId, jobData) => {
 
   await job.save();
 
+await invalidatePublicJobCache();
+
   return job;
 };
 
@@ -83,6 +96,8 @@ export const archiveJob = async (jobId, recruiterId) => {
   job.status = "ARCHIVED";
 
   await job.save();
+
+  await invalidatePublicJobCache();
 
   return job;
 };
@@ -107,6 +122,8 @@ export const restoreJob = async (jobId, recruiterId) => {
   job.status = "ACTIVE";
 
   await job.save();
+
+  await invalidatePublicJobCache();
 
   return job;
 };
@@ -168,6 +185,7 @@ export const deleteJob = async (jobId, recruiterId) => {
       }
     });
 
+    await invalidatePublicJobCache();
     return {
       jobId,
     };
@@ -201,11 +219,15 @@ export const getJobById = async (jobId) => {
 
 
 
+ 
+
+
+// Retrieve debounced job-title and location suggestions.
 // export const getJobs = async (filters) => {
 //   const {
 //     search,
 //     location,
-//       locations,
+//     locations,
 //     employmentType,
 //     workMode,
 //     minSalary,
@@ -233,28 +255,40 @@ export const getJobById = async (jobId) => {
 //     ];
 //   }
 
-//   // Location filter.
-//   // if (location) {
-//   //   query.location = {
-//   //     $regex: escapeRegex(location),
-//   //     $options: "i",
-//   //   };
-//   // }
-// // Support both legacy single-location and multiple-location searches.
-// const selectedLocations = [
-//   ...(locations || []),
-//   ...(location ? [location] : []),
-// ]
-//   .map((value) => value.trim())
-//   .filter(Boolean);
+//   // Support both legacy single-location and multiple-location searches.
+//   const locationValues =
+//     locations === undefined || locations === null
+//       ? []
+//       : Array.isArray(locations)
+//         ? locations
+//         : [locations];
 
-// if (selectedLocations.length > 0) {
-//   query.location = {
-//     $in: selectedLocations.map(
-//       (value) => new RegExp(escapeRegex(value), "i")
-//     ),
-//   };
-// }
+//   const selectedLocations = [
+//     ...locationValues,
+//     ...(location ? [location] : []),
+//   ]
+//     .map((value) => String(value).trim())
+//     .filter(Boolean);
+
+//   // Remove duplicate locations without considering letter case.
+//   const uniqueLocations = [
+//     ...new Map(
+//       selectedLocations.map((value) => [
+//         value.toLowerCase(),
+//         value,
+//       ])
+//     ).values(),
+//   ];
+
+//   // Match jobs from any selected location.
+//   if (uniqueLocations.length > 0) {
+//     query.location = {
+//       $in: uniqueLocations.map(
+//         (value) => new RegExp(escapeRegex(value), "i")
+//       ),
+//     };
+//   }
+
 //   // Employment type filter.
 //   if (employmentType) {
 //     query.employmentType = employmentType;
@@ -315,7 +349,6 @@ export const getJobById = async (jobId) => {
 // };
 
 
-// Retrieve debounced job-title and location suggestions.
 export const getJobs = async (filters) => {
   const {
     search,
@@ -332,113 +365,135 @@ export const getJobs = async (filters) => {
     limit,
   } = filters;
 
-  const query = {
-    status: "ACTIVE",
-    applicationDeadline: { $gte: new Date() },
+  // Build a unique cache key for each filter combination.
+  const cachePayload = {
+    search: search || "",
+    location: location || "",
+    locations: locations || [],
+    employmentType: employmentType || "",
+    workMode: workMode || "",
+    minSalary: minSalary ?? null,
+    maxSalary: maxSalary ?? null,
+    minExperience: minExperience ?? null,
+    maxExperience: maxExperience ?? null,
+    sort: sort || "NEWEST",
+    page,
+    limit,
   };
 
-  // Keyword search across title, description, and skills.
-  if (search) {
-    const searchRegex = new RegExp(escapeRegex(search), "i");
+  const cacheHash = createHash("sha256")
+    .update(JSON.stringify(cachePayload))
+    .digest("hex");
 
-    query.$or = [
-      { title: searchRegex },
-      { description: searchRegex },
-      { skills: searchRegex },
-    ];
-  }
+  const cacheKey = `jobs:list:${cacheHash}`;
 
-  // Support both legacy single-location and multiple-location searches.
-  const locationValues =
-    locations === undefined || locations === null
-      ? []
-      : Array.isArray(locations)
-        ? locations
-        : [locations];
+  return getOrSetCache(
+    cacheKey,
+    async () => {
+      const query = {
+        status: "ACTIVE",
+        applicationDeadline: { $gte: new Date() },
+      };
 
-  const selectedLocations = [
-    ...locationValues,
-    ...(location ? [location] : []),
-  ]
-    .map((value) => String(value).trim())
-    .filter(Boolean);
+      // Keyword search across title, description, and skills.
+      if (search) {
+        const searchRegex = new RegExp(escapeRegex(search), "i");
 
-  // Remove duplicate locations without considering letter case.
-  const uniqueLocations = [
-    ...new Map(
-      selectedLocations.map((value) => [
-        value.toLowerCase(),
-        value,
-      ])
-    ).values(),
-  ];
+        query.$or = [
+          { title: searchRegex },
+          { description: searchRegex },
+          { skills: searchRegex },
+        ];
+      }
 
-  // Match jobs from any selected location.
-  if (uniqueLocations.length > 0) {
-    query.location = {
-      $in: uniqueLocations.map(
-        (value) => new RegExp(escapeRegex(value), "i")
-      ),
-    };
-  }
+      // Support single-location and multiple-location searches.
+      const locationValues =
+        locations === undefined || locations === null
+          ? []
+          : Array.isArray(locations)
+            ? locations
+            : [locations];
 
-  // Employment type filter.
-  if (employmentType) {
-    query.employmentType = employmentType;
-  }
+      const selectedLocations = [
+        ...locationValues,
+        ...(location ? [location] : []),
+      ]
+        .map((value) => String(value).trim())
+        .filter(Boolean);
 
-  // Work mode filter.
-  if (workMode) {
-    query.workMode = workMode;
-  }
+      const uniqueLocations = [
+        ...new Map(
+          selectedLocations.map((value) => [
+            value.toLowerCase(),
+            value,
+          ])
+        ).values(),
+      ];
 
-  // Salary overlap filter.
-  if (minSalary !== undefined) {
-    query["salary.max"] = { $gte: minSalary };
-  }
+      if (uniqueLocations.length > 0) {
+        query.location = {
+          $in: uniqueLocations.map(
+            (value) => new RegExp(escapeRegex(value), "i")
+          ),
+        };
+      }
 
-  if (maxSalary !== undefined) {
-    query["salary.min"] = {
-      ...(query["salary.min"] || {}),
-      $lte: maxSalary,
-    };
-  }
+      if (employmentType) {
+        query.employmentType = employmentType;
+      }
 
-  // Experience overlap filter.
-  if (maxExperience !== undefined) {
-    query["experience.min"] = { $lte: maxExperience };
-  }
+      if (workMode) {
+        query.workMode = workMode;
+      }
 
-  if (minExperience !== undefined) {
-    query["experience.max"] = {
-      $gte: minExperience,
-    };
-  }
+      if (minSalary !== undefined) {
+        query["salary.max"] = { $gte: minSalary };
+      }
 
-  const skip = (page - 1) * limit;
+      if (maxSalary !== undefined) {
+        query["salary.min"] = {
+          ...(query["salary.min"] || {}),
+          $lte: maxSalary,
+        };
+      }
 
-  const [jobs, totalJobs] = await Promise.all([
-    Job.find(query)
-      .populate("recruiter", "name")
-      .sort(buildJobSort(sort))
-      .skip(skip)
-      .limit(limit)
-      .lean(),
+      if (maxExperience !== undefined) {
+        query["experience.min"] = { $lte: maxExperience };
+      }
 
-    Job.countDocuments(query),
-  ]);
+      if (minExperience !== undefined) {
+        query["experience.max"] = {
+          $gte: minExperience,
+        };
+      }
 
-  return {
-    jobs,
-    pagination: {
-      currentPage: page,
-      limit,
-      totalJobs,
-      totalPages: Math.ceil(totalJobs / limit),
-      hasNextPage: page * limit < totalJobs,
-      hasPreviousPage: page > 1,
+      const skip = (page - 1) * limit;
+
+      const [jobs, totalJobs] = await Promise.all([
+        Job.find(query)
+          .populate("recruiter", "name")
+          .sort(buildJobSort(sort))
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+
+        Job.countDocuments(query),
+      ]);
+
+      return {
+        jobs,
+        pagination: {
+          currentPage: page,
+          limit,
+          totalJobs,
+          totalPages: Math.ceil(totalJobs / limit),
+          hasNextPage: page * limit < totalJobs,
+          hasPreviousPage: page > 1,
+        },
+      };
     },
-  };
+    60
+  );
 };
 
 export const getJobSearchSuggestions = async (search, limit = 8) => {
@@ -672,3 +727,6 @@ export const getRecruiterJobById = async (recruiterId, jobId) => {
 
   return job;
 };
+
+
+ 

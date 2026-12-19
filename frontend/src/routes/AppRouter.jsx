@@ -28,6 +28,7 @@ import PostJobPage from "../pages/recruiter/PostJobPage.jsx";
 import EditJobPage from "../pages/recruiter/EditJobPage";
 
 import RecruiterJobApplicationsPage from "../pages/recruiter/RecruiterJobApplicationsPage";
+import RecruiterApplicationDetailsPage from "../pages/recruiter/RecruiterApplicationDetailsPage";
 
 import RecruiterProfilePage from "../pages/recruiter/RecruiterProfilePage";
 
@@ -120,7 +121,10 @@ function AppRouter() {
             path="/recruiter/jobs/:jobId/applications"
             element={<RecruiterJobApplicationsPage />}
           />
-
+<Route
+  path="/recruiter/jobs/:jobId/applications/:applicationId"
+  element={<RecruiterApplicationDetailsPage />}
+/>
           <Route path="/recruiter/profile" element={<RecruiterProfilePage />} />
 
           <Route

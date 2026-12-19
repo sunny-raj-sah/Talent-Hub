@@ -4,7 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import connectDB from "./config/db.js";
+// import connectDB from "./config/db.js";
 
 import { env } from "./config/env.js";
 
@@ -22,6 +22,8 @@ import applicationRoutes from "./routes/application.routes.js";
 import bookmarkRoutes from "./routes/bookmark.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
 import resumeRoutes from "./routes/resume.routes.js";
+
+import notificationRoutes from "./routes/notification.routes.js";
 
 
 const app = express();
@@ -50,14 +52,14 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Connect to MongoDB before handling API requests
-app.use("/api", async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
+// app.use("/api", async (req, res, next) => {
+//   try {
+//     await connectDB();
+//     next();
+//   } catch (error) {
+//     next(error);
+//   }
+// });
 
 // Health check
 app.use("/api/health", healthRoutes);
@@ -71,6 +73,7 @@ app.use("/api/jobs", jobRoutes);
 app.use("/api/recruiter", recruiterRoutes);
 
 app.use("/api/applications", applicationRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
 
 

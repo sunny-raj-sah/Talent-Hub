@@ -590,3 +590,71 @@ html {
     transition: none;
   }
 }
+
+
+/* -------------------------------------------------- */
+
+
+/* =========================================================
+   NOTIFICATION BELL - PUBLIC NAVBAR
+========================================================= */
+
+.th-public-actions {
+  position: relative;
+}
+
+.th-public-notification {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.th-public-notification .th-notification-trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--th-text);
+  font-size: 1.15rem;
+  background: transparent;
+  border: 1px solid var(--th-border-strong);
+  border-radius: 12px;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.th-public-notification .th-notification-trigger:hover {
+  color: var(--th-primary);
+  background: var(--th-primary-soft);
+  border-color: var(--th-primary-border);
+}
+
+.th-public-notification .th-notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--th-danger);
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+@media (max-width: 575.98px) {
+  .th-public-notification .th-notification-trigger {
+    width: 44px;
+    height: 44px;
+  }
+}

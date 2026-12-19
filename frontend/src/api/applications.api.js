@@ -46,13 +46,39 @@ export const getJobApplications = async (jobId, params = {}) => {
 };
 
 // Recruiter updates an applicant's status.
+// export const updateApplicationStatus = async (
+//   applicationId,
+//   status
+// ) => {
+//   const response = await api.patch(
+//     `/applications/${applicationId}/status`,
+//     { status }
+//   );
+
+//   return response.data;
+// };
+
 export const updateApplicationStatus = async (
   applicationId,
-  status
+  status,
+  message = ""
 ) => {
   const response = await api.patch(
     `/applications/${applicationId}/status`,
-    { status }
+    {
+      status,
+      message,
+    }
+  );
+
+  return response.data;
+};
+
+// new one
+// Fetch chronological application status history.
+export const getApplicationStatusHistory = async (applicationId) => {
+  const response = await api.get(
+    `/applications/${applicationId}/status-history`
   );
 
   return response.data;

@@ -76,28 +76,7 @@ export const loginThunk = createAsyncThunk(
 );
 
 // Restore session after browser refresh
-//  export const initializeAuthThunk = createAsyncThunk(
-//   "auth/initialize",
-//   async () => {
-//     try {
-//       const refreshResponse = await refreshSession();
-//       const { accessToken } = refreshResponse.data;
-
-//       setAccessToken(accessToken);
-
-//       const userResponse = await getCurrentUser();
-
-//      return {
-//   user: userResponse.data.user ?? userResponse.data,
-//   accessToken,
-// };
-//     } catch {
-//       clearAccessToken();
-//       return null;
-//     }
-//   }
-// );
-
+ 
 // Restore session after browser refresh
 export const initializeAuthThunk = createAsyncThunk(
   "auth/initialize",

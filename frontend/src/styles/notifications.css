@@ -1,0 +1,311 @@
+
+/* =========================================================
+   TALENTHUB - NOTIFICATION CENTER
+========================================================= */
+
+.th-notification-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  z-index: 1050;
+}
+
+.th-notification-trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: var(--th-text);
+  font-size: 1.15rem;
+  background: var(--th-surface);
+  border: 1px solid var(--th-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.th-notification-trigger:hover {
+  color: var(--th-primary);
+  background: var(--th-primary-soft);
+  border-color: var(--th-primary-border);
+}
+
+.th-notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--th-danger);
+  border: 2px solid var(--th-surface);
+  border-radius: 999px;
+}
+
+.th-notification-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(520px, calc(100dvh - 110px));
+  overflow: hidden;
+  color: var(--th-heading);
+  background: var(--th-surface);
+  border: 1px solid var(--th-border);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.16);
+  animation: th-notification-enter 0.18s ease-out;
+}
+
+@keyframes th-notification-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.th-notification-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--th-border);
+}
+
+.th-notification-header h6 {
+  margin: 0;
+  color: var(--th-heading);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.th-notification-header p {
+  margin: 4px 0 0;
+  color: var(--th-muted);
+  font-size: 0.78rem;
+}
+
+.th-notification-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--th-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.th-notification-close:hover {
+  color: var(--th-heading);
+  background: var(--th-sidebar-hover);
+}
+
+.th-notification-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--th-border);
+}
+
+.th-notification-toolbar button {
+  padding: 4px 0;
+  color: var(--th-primary);
+  font-size: 0.78rem;
+  font-weight: 650;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.th-notification-toolbar button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.th-notification-list {
+  min-height: 100px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.th-notification-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 16px;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--th-border);
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.th-notification-item:hover {
+  background: var(--th-sidebar-hover);
+}
+
+.th-notification-item:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.th-notification-item-unread {
+  background: var(--th-primary-soft);
+}
+
+.th-notification-item-unread:hover {
+  background: var(--th-primary-soft);
+  filter: brightness(0.98);
+}
+
+.th-notification-item-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  color: var(--th-primary);
+  font-size: 1rem;
+  background: var(--th-surface);
+  border: 1px solid var(--th-border);
+  border-radius: 12px;
+}
+
+.th-notification-item-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.th-notification-item-title {
+  color: var(--th-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.th-notification-item-message {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--th-text);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.th-notification-item-date {
+  margin-top: 3px;
+  color: var(--th-muted);
+  font-size: 0.7rem;
+}
+
+.th-notification-unread-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  background: var(--th-primary);
+  border-radius: 50%;
+}
+
+.th-notification-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 170px;
+  padding: 24px;
+  color: var(--th-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.th-notification-state > i {
+  font-size: 1.7rem;
+  color: var(--th-primary);
+}
+
+.th-notification-state strong {
+  color: var(--th-heading);
+  font-size: 0.9rem;
+}
+
+.th-notification-error {
+  color: var(--th-danger);
+}
+
+.th-notification-state button {
+  padding: 6px 12px;
+  color: var(--th-primary);
+  font-weight: 650;
+  background: var(--th-primary-soft);
+  border: 0;
+  border-radius: 8px;
+}
+
+.th-notification-footer {
+  padding: 10px 16px;
+  color: var(--th-muted);
+  font-size: 0.72rem;
+  text-align: center;
+  border-top: 1px solid var(--th-border);
+}
+
+/* Dashboard header alignment */
+.th-topbar .th-notification-trigger {
+  background: var(--th-surface);
+}
+
+/* Public navbar alignment */
+.th-public-notification .th-notification-trigger {
+  background: transparent;
+  border-color: var(--th-border-strong);
+}
+
+@media (max-width: 575.98px) {
+  .th-notification-dropdown {
+    position: fixed;
+    top: calc(var(--th-public-nav-height, 58px) + var(--th-safe-top, 0px) + 8px);
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100dvh - 100px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-notification-dropdown {
+    animation: none;
+  }
+}

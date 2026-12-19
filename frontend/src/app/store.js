@@ -7,6 +7,8 @@ import bookmarksReducer from "../features/bookmarks/bookmarksSlice";
 import profileReducer from "../features/profile/profileSlice";
 import recruiterReducer from "../features/recruiter/recruiterSlice";
 
+import notificationsReducer from "../features/notifications/notificationsSlice";
+
 
 export const store = configureStore({
   reducer: {
@@ -16,6 +18,7 @@ export const store = configureStore({
         bookmarks: bookmarksReducer,
          profile: profileReducer,
          recruiter: recruiterReducer,
+            notifications: notificationsReducer,
   },
 });
 

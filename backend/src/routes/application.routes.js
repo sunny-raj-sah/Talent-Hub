@@ -8,6 +8,7 @@ import {
   getJobApplications,
   updateApplicationStatus,
    getRecruiterApplicationDetails,
+     getApplicationStatusHistoryController,
 } from "../controllers/application.controller.js";
 
 import { protect } from "../middleware/auth.middleware.js";
@@ -60,6 +61,12 @@ router.patch(
   "/:id/status",
   authorize("RECRUITER"),
   updateApplicationStatus
+);
+
+router.get(
+  "/:id/status-history",
+   authorize("APPLICANT", "RECRUITER"),
+  getApplicationStatusHistoryController
 );
 
 export default router;

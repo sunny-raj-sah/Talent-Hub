@@ -17,25 +17,7 @@ import User from "../models/User.js";
 const SALT_ROUNDS = 12;
 
 
-// const createUserSession = async (user) => {
-//   const accessToken = generateAccessToken(user);
-//   const refreshToken = generateRefreshToken(user);
-
-//   user.refreshTokenHash = hashRefreshToken(refreshToken);
-
-//   await user.save();
-
-//   const userObject = user.toObject();
-
-//   delete userObject.password;
-//   delete userObject.refreshTokenHash;
-
-//   return {
-//     user: userObject,
-//     accessToken,
-//     refreshToken,
-//   };
-// };
+ 
 
 const createUserSession = async (user, session) => {
   const accessToken = generateAccessToken(user);
@@ -61,59 +43,7 @@ if (session) {
   };
 };
 
-// export const registerUser = async (userData, role) => {
-//   try {
-//     const { name, email, password } = userData;
-
-//     // Check whether the email is already registered
-//     const existingUser = await User.findOne({ email });
-
-//     if (existingUser) {
-//       const error = new Error(
-//         "An account with this email already exists"
-//       );
-
-//       error.statusCode = 409;
-//       throw error;
-//     }
-
-//     // Hash the password before storing it
-//     const hashedPassword = await bcrypt.hash(
-//       password,
-//       SALT_ROUNDS
-//     );
-
-//     // Create the user with a server-assigned role
-//     const user = await User.create({
-//       name,
-//       email,
-//       password: hashedPassword,
-//       role,
-//     });
-
-//     // // Return user details without the password
-//     // const userObject = user.toObject();
-
-//     // delete userObject.password;
-
-//     // return userObject;
-
-//     return await createUserSession(user);
-//   } catch (error) {
-//     // Handle duplicate email errors, including concurrent requests
-//     if (error.code === 11000) {
-//       const duplicateError = new Error(
-//         "An account with this email already exists"
-//       );
-
-//       duplicateError.statusCode = 409;
-//       throw duplicateError;
-//     }
-
-//     throw error;
-//   }
-// };
-
+ 
 export const registerUser = async (userData, role) => {
   const session = await mongoose.startSession();
 
@@ -183,51 +113,7 @@ export const registerUser = async (userData, role) => {
 };
 
  
-// export const loginUser = async (email, password) => {
-//   const user = await User.findOne({ email }).select("+password");
-
-//   if (!user) {
-//     const error = new Error("Invalid email or password");
-//     error.statusCode = 401;
-//     throw error;
-//   }
-
-//   if (!user.isActive) {
-//     const error = new Error("Your account has been deactivated");
-//     error.statusCode = 403;
-//     throw error;
-//   }
-
-//   const isPasswordValid = await bcrypt.compare(
-//     password,
-//     user.password
-//   );
-
-//   if (!isPasswordValid) {
-//     const error = new Error("Invalid email or password");
-//     error.statusCode = 401;
-//     throw error;
-//   }
-
-//   const accessToken = generateAccessToken(user);
-//   const refreshToken = generateRefreshToken(user);
-
-//   // Store only the refresh token hash
-//   user.refreshTokenHash = hashRefreshToken(refreshToken);
-//   await user.save();
-
-//   const userObject = user.toObject();
-//   delete userObject.password;
-//   delete userObject.refreshTokenHash;
-
-//   // return {
-//   //   user: userObject,
-//   //   accessToken,
-//   //   refreshToken,
-//   // };
-//   return await createUserSession(user);
-// };
-
+ 
 export const loginUser = async (email, password) => {
   const user = await User.findOne({ email }).select("+password");
 

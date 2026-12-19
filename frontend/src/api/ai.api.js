@@ -20,3 +20,37 @@ export const askInterviewPreparation = async (payload) => {
 
   return response.data;
 };
+
+
+// new one
+  // Queue initial AI applicant insights generation.
+export const generateApplicantInsights = async (applicationId) => {
+  const response = await api.post(
+    `/ai/applications/${applicationId}/insights`,
+    {
+      operation: "GENERATE",
+    }
+  );
+
+  return response.data;
+};
+
+// Queue AI applicant insights refresh.
+export const refreshApplicantInsights = async (applicationId) => {
+  const response = await api.post(
+    `/ai/applications/${applicationId}/insights/refresh`,
+    {}
+  );
+
+  return response.data;
+};
+
+// Fetch saved AI applicant insights.
+export const getApplicantInsights = async (applicationId) => {
+  const response = await api.get(
+    `/ai/applications/${applicationId}/insights`
+  );
+
+  return response.data;
+};
+

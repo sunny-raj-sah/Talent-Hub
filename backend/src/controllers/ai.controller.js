@@ -2,7 +2,14 @@
 import {
   hiringAssistantSchema,
   interviewPreparationSchema,
+    aiApplicantInsightsParamsSchema,
+  aiApplicantInsightsRequestSchema,
 } from "../validators/ai.validator.js";
+
+import {
+  requestAIApplicantInsights,
+  getAIApplicantInsights,
+} from "../services/ai-applicant-insights.service.js";
 
 import {
   generateHiringAssistantResponse,
@@ -54,6 +61,50 @@ export const interviewPreparation = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "Interview preparation response generated successfully.",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const requestApplicantInsights = async (req, res, next) => {
+  try {
+    const { applicationId } =
+      aiApplicantInsightsParamsSchema.parse(req.params);
+
+    const { operation } =
+      aiApplicantInsightsRequestSchema.parse(req.body);
+
+    const result = await requestAIApplicantInsights({
+      applicationId,
+      recruiterId: req.user.id,
+      operation,
+    });
+
+    return res.status(202).json({
+      success: true,
+      message: result.message,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getApplicantInsights = async (req, res, next) => {
+  try {
+    const { applicationId } =
+      aiApplicantInsightsParamsSchema.parse(req.params);
+
+    const result = await getAIApplicantInsights(
+      req.user.id,
+      applicationId
+    );
+
+    return res.status(200).json({
+      success: true,
       data: result,
     });
   } catch (error) {

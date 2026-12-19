@@ -1,7 +1,8 @@
 
 import express from "express";
 
-import { hiringAssistant,  interviewPreparation, } from "../controllers/ai.controller.js";
+import { hiringAssistant,  interviewPreparation, requestApplicantInsights,
+  getApplicantInsights, } from "../controllers/ai.controller.js";
 
 
 import { aiRateLimiter } from "../middleware/ai-rate-limit.middleware.js";
@@ -31,5 +32,38 @@ router.post(
   aiRateLimiter,
   interviewPreparation
 );
+
+
+router.post(
+  "/applications/:applicationId/insights",
+  protect,
+  authorize("RECRUITER"),
+  aiRateLimiter,
+  requestApplicantInsights
+);
+
+router.post(
+  "/applications/:applicationId/insights/refresh",
+  protect,
+  authorize("RECRUITER"),
+  aiRateLimiter,
+  (req, res, next) => {
+    req.body = {
+      ...req.body,
+      operation: "REFRESH",
+    };
+
+    next();
+  },
+  requestApplicantInsights
+);
+
+router.get(
+  "/applications/:applicationId/insights",
+  protect,
+  authorize("RECRUITER"),
+  getApplicantInsights
+);
+
 
 export default router;

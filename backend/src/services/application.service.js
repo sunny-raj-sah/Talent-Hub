@@ -3,9 +3,10 @@ import mongoose from "mongoose";
 import Application from "../models/Application.js";
 import Job from "../models/Job.js";
 import ApplicantProfile from "../models/ApplicantProfile.js";
+import OutboxEvent from "../models/OutboxEvent.js";
+
+import ApplicationStatusHistory from "../models/ApplicationStatusHistory.js";
  
-
-
 const createError = (message, statusCode) => {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -18,86 +19,188 @@ const validateObjectId = (id) => {
   }
 };
 
-export const applyForJob = async (applicantId, jobId, applicationData) => {
+// export const applyForJob = async (applicantId, jobId, applicationData) => {
+//   validateObjectId(applicantId);
+//   validateObjectId(jobId);
+
+//   // 1. Find an active job whose deadline has not passed.
+//   const job = await Job.findOne({
+//     _id: jobId,
+//     status: "ACTIVE",
+//     applicationDeadline: { $gte: new Date() },
+//   }).select("_id recruiter");
+
+//   if (!job) {
+//     throw createError(
+//       "Job not found, archived, or application deadline has passed.",
+//       404
+//     );
+//   }
+
+//   // 2. Check whether the applicant has already applied.
+//   const existingApplication = await Application.findOne({
+//     applicant: applicantId,
+//     job: jobId,
+//   }).select("_id");
+
+//   if (existingApplication) {
+//     throw createError(
+//       "You have already applied for this job.",
+//       409
+//     );
+//   }
+
+//   // 3. Use the applicant's profile resume if no resume URL is supplied.
+//   const applicantProfile = await ApplicantProfile.findOne({
+//   user: applicantId,
+// }).select(
+//   "resumeUrl resumePublicId resumeOriginalName resumeMimeType resumeSize"
+// );
+
+// //   const resumeUrl =
+// //     applicationData.resumeUrl || applicantProfile?.resumeUrl || "";
+
+//   // 4. Create the application.
+//   try {
+   
+// const application = await Application.create({
+//   applicant: applicantId,
+//   job: jobId,
+//   recruiter: job.recruiter,
+
+//   coverLetter: applicationData.coverLetter || "",
+
+//   // Keep support for any existing legacy resume URL.
+//   resumeUrl: applicantProfile?.resumeUrl || "",
+
+//   // Snapshot of the private resume at application time.
+//   resumePublicId: applicantProfile?.resumePublicId || "",
+//   resumeOriginalName: applicantProfile?.resumeOriginalName || "",
+//   resumeMimeType: applicantProfile?.resumeMimeType || "",
+//   resumeSize: applicantProfile?.resumeSize || 0,
+
+//   status: "PENDING",
+// });
+//     return application;
+//   } catch (error) {
+//     // The unique compound index also protects against simultaneous requests.
+//     if (error.code === 11000) {
+//       throw createError(
+//         "You have already applied for this job.",
+//         409
+//       );
+//     }
+
+//     throw error;
+//   }
+// };
+
+export const applyForJob = async (
+  applicantId,
+  jobId,
+  applicationData
+) => {
   validateObjectId(applicantId);
   validateObjectId(jobId);
 
-  // 1. Find an active job whose deadline has not passed.
-  const job = await Job.findOne({
-    _id: jobId,
-    status: "ACTIVE",
-    applicationDeadline: { $gte: new Date() },
-  }).select("_id recruiter");
+  const session = await mongoose.startSession();
 
-  if (!job) {
-    throw createError(
-      "Job not found, archived, or application deadline has passed.",
-      404
-    );
-  }
-
-  // 2. Check whether the applicant has already applied.
-  const existingApplication = await Application.findOne({
-    applicant: applicantId,
-    job: jobId,
-  }).select("_id");
-
-  if (existingApplication) {
-    throw createError(
-      "You have already applied for this job.",
-      409
-    );
-  }
-
-  // 3. Use the applicant's profile resume if no resume URL is supplied.
-  const applicantProfile = await ApplicantProfile.findOne({
-  user: applicantId,
-}).select(
-  "resumeUrl resumePublicId resumeOriginalName resumeMimeType resumeSize"
-);
-
-//   const resumeUrl =
-//     applicationData.resumeUrl || applicantProfile?.resumeUrl || "";
-
-  // 4. Create the application.
   try {
-    // const application = await Application.create({
-    //   applicant: applicantId,
-    //   job: job._id,
-    //   recruiter: job.recruiter,
-    //   coverLetter: applicationData.coverLetter || "",
-    //   resumeUrl,
-    //   status: "PENDING",
-    // });
-const application = await Application.create({
-  applicant: applicantId,
-  job: jobId,
-  recruiter: job.recruiter,
+    let application;
 
-  coverLetter: applicationData.coverLetter || "",
+    await session.withTransaction(async () => {
+      const job = await Job.findOne({
+        _id: jobId,
+        status: "ACTIVE",
+      }).session(session);
 
-  // Keep support for any existing legacy resume URL.
-  resumeUrl: applicantProfile?.resumeUrl || "",
+      if (!job) {
+        throw createError("Job not found or no longer active.", 404);
+      }
 
-  // Snapshot of the private resume at application time.
-  resumePublicId: applicantProfile?.resumePublicId || "",
-  resumeOriginalName: applicantProfile?.resumeOriginalName || "",
-  resumeMimeType: applicantProfile?.resumeMimeType || "",
-  resumeSize: applicantProfile?.resumeSize || 0,
+      if (job.applicationDeadline && new Date() > job.applicationDeadline) {
+        throw createError("The application deadline has passed.", 400);
+      }
 
-  status: "PENDING",
-});
-    return application;
-  } catch (error) {
-    // The unique compound index also protects against simultaneous requests.
-    if (error.code === 11000) {
-      throw createError(
-        "You have already applied for this job.",
-        409
+      const existingApplication = await Application.findOne({
+        applicant: applicantId,
+        job: jobId,
+      }).session(session);
+
+      if (existingApplication) {
+        throw createError(
+          "You have already applied for this job.",
+          409
+        );
+      }
+
+      const profile = await ApplicantProfile.findOne({
+        user: applicantId,
+      }).session(session);
+
+      // const resumeSnapshot = profile?.resume || {};
+const resumeSnapshot = {
+  url: profile?.resumeUrl || "",
+  publicId: profile?.resumePublicId || "",
+  originalName: profile?.resumeOriginalName || "",
+  mimeType: profile?.resumeMimeType || "",
+  size: profile?.resumeSize || 0,
+};
+      const [createdApplication] = await Application.create(
+        [
+          {
+            applicant: applicantId,
+            job: job._id,
+            recruiter: job.recruiter,
+            coverLetter: applicationData.coverLetter || "",
+            resumeUrl: resumeSnapshot.url || "",
+            resumePublicId: resumeSnapshot.publicId || "",
+            resumeOriginalName: resumeSnapshot.originalName || "",
+            resumeMimeType: resumeSnapshot.mimeType || "",
+            resumeSize: resumeSnapshot.size || 0,
+            status: "PENDING",
+            appliedAt: new Date(),
+          },
+        ],
+        { session }
       );
-    }
 
-    throw error;
+      await ApplicationStatusHistory.create(
+        [
+          {
+            application: createdApplication._id,
+            applicant: applicantId,
+            recruiter: job.recruiter,
+            job: job._id,
+            previousStatus: null,
+            newStatus: "PENDING",
+            actor: applicantId,
+            actorRole: "APPLICANT",
+            message: "",
+            changedAt: createdApplication.appliedAt,
+          },
+        ],
+        { session }
+      );
+
+      await OutboxEvent.create(
+  [
+    {
+      eventId: `application-received:${createdApplication._id}`,
+      eventType: "APPLICATION_RECEIVED",
+      payload: {
+        applicationId: String(createdApplication._id),
+      },
+    },
+  ],
+  { session }
+);
+      application = createdApplication;
+    });
+
+    return application;
+  } finally {
+    await session.endSession();
   }
 };
 
@@ -171,6 +274,51 @@ export const getApplicationById = async (applicantId, applicationId) => {
   return application;
 };
 
+// export const withdrawApplication = async (
+//   applicantId,
+//   applicationId
+// ) => {
+//   validateObjectId(applicantId);
+//   validateObjectId(applicationId);
+
+//   const application = await Application.findOneAndUpdate(
+//     {
+//       _id: applicationId,
+//       applicant: applicantId,
+//       status: { $in: ["PENDING", "SHORTLISTED"] },
+//     },
+//     {
+//       $set: {
+//         status: "WITHDRAWN",
+//         statusUpdatedAt: new Date(),
+//       },
+//     },
+//     {
+//       new: true,
+//       runValidators: true,
+//     }
+//   ).select("-resumePublicId -resumeUrl");
+
+//   if (application) {
+//     return application;
+//   }
+
+//   // Determine whether the application doesn't exist or cannot be withdrawn.
+//   const existingApplication = await Application.findOne({
+//     _id: applicationId,
+//     applicant: applicantId,
+//   }).select("status");
+
+//   if (!existingApplication) {
+//     throw createError("Application not found.", 404);
+//   }
+
+//   throw createError(
+//     `Application cannot be withdrawn because its status is ${existingApplication.status}.`,
+//     409
+//   );
+// };
+
 export const withdrawApplication = async (
   applicantId,
   applicationId
@@ -178,44 +326,89 @@ export const withdrawApplication = async (
   validateObjectId(applicantId);
   validateObjectId(applicationId);
 
-  const application = await Application.findOneAndUpdate(
-    {
-      _id: applicationId,
-      applicant: applicantId,
-      status: { $in: ["PENDING", "SHORTLISTED"] },
-    },
-    {
-      $set: {
-        status: "WITHDRAWN",
-        statusUpdatedAt: new Date(),
-      },
-    },
-    {
-      new: true,
-      runValidators: true,
-    }
-  ).select("-resumePublicId -resumeUrl");
+  const session = await mongoose.startSession();
 
-  if (application) {
+  try {
+    let application;
+
+    await session.withTransaction(async () => {
+      const existingApplication = await Application.findOne({
+        _id: applicationId,
+        applicant: applicantId,
+      })
+        .select("_id applicant recruiter job status")
+        .session(session);
+
+      if (!existingApplication) {
+        throw createError("Application not found.", 404);
+      }
+
+      const previousStatus = existingApplication.status;
+
+      if (!["PENDING", "SHORTLISTED"].includes(previousStatus)) {
+        throw createError(
+          `Application cannot be withdrawn because its current status is ${previousStatus}.`,
+          409
+        );
+      }
+
+      const changedAt = new Date();
+
+      application = await Application.findOneAndUpdate(
+        {
+          _id: applicationId,
+          applicant: applicantId,
+          status: previousStatus,
+        },
+        {
+          $set: {
+            status: "WITHDRAWN",
+            statusUpdatedAt: changedAt,
+          },
+        },
+        // {
+        //   new: true,
+        //   runValidators: true,
+        //   session,
+        // }
+        {
+  returnDocument: "after",
+  runValidators: true,
+  session,
+}
+      ).select("-resumePublicId -resumeUrl");
+
+      if (!application) {
+        throw createError(
+          "Application status changed by another request. Please refresh and try again.",
+          409
+        );
+      }
+
+      await ApplicationStatusHistory.create(
+        [
+          {
+            application: existingApplication._id,
+            applicant: existingApplication.applicant,
+            recruiter: existingApplication.recruiter,
+            job: existingApplication.job,
+            previousStatus,
+            newStatus: "WITHDRAWN",
+            actor: applicantId,
+            actorRole: "APPLICANT",
+            message: "",
+            changedAt,
+          },
+        ],
+        { session }
+      );
+    });
+
     return application;
+  } finally {
+    await session.endSession();
   }
-
-  // Determine whether the application doesn't exist or cannot be withdrawn.
-  const existingApplication = await Application.findOne({
-    _id: applicationId,
-    applicant: applicantId,
-  }).select("status");
-
-  if (!existingApplication) {
-    throw createError("Application not found.", 404);
-  }
-
-  throw createError(
-    `Application cannot be withdrawn because its status is ${existingApplication.status}.`,
-    409
-  );
 };
-
 
 export const getJobApplications = async (
   recruiterId,
@@ -330,57 +523,171 @@ export const getRecruiterApplicationDetails = async (
 };
 
 
-export const updateApplicationStatus = async (
+// export const updateApplicationStatus = async (
+//   recruiterId,
+//   applicationId,
+//   status
+// ) => {
+//   validateObjectId(recruiterId);
+//   validateObjectId(applicationId);
+
+//   const application = await Application.findOneAndUpdate(
+//     {
+//       _id: applicationId,
+//       recruiter: recruiterId,
+//       status:  {
+//     $in: ["PENDING", "SHORTLISTED", "REJECTED"],
+//   },
+//     },
+//     {
+//       $set: {
+//         status,
+//         statusUpdatedAt: new Date(),
+//       },
+//     },
+//     {
+//       new: true,
+//       runValidators: true,
+//     }
+//   )
+//   .select("-resumePublicId -resumeUrl")
+//   .populate({
+//     path: "applicant",
+//     select: "name email",
+//   });
+
+//   if (application) {
+//     return application;
+//   }
+
+//   const existingApplication = await Application.findOne({
+//     _id: applicationId,
+//     recruiter: recruiterId,
+//   }).select("status");
+
+//   if (!existingApplication) {
+//     throw createError("Application not found.", 404);
+//   }
+
+//   throw createError(
+//     `Application cannot be updated because its current status is ${existingApplication.status}.`,
+//     409
+//   );
+// };
+
+
+ export const updateApplicationStatus = async (
   recruiterId,
   applicationId,
-  status
+  status,
+  message = ""
 ) => {
   validateObjectId(recruiterId);
   validateObjectId(applicationId);
 
-  const application = await Application.findOneAndUpdate(
+  const session = await mongoose.startSession();
+
+  try {
+    let result;
+
+    await session.withTransaction(async () => {
+      const existingApplication = await Application.findOne({
+        _id: applicationId,
+        recruiter: recruiterId,
+      })
+        .select("_id applicant recruiter job status")
+        .session(session);
+
+      if (!existingApplication) {
+        throw createError("Application not found.", 404);
+      }
+
+      const previousStatus = existingApplication.status;
+
+      if (previousStatus === status) {
+        throw createError(
+          `Application is already in ${status} status.`,
+          409
+        );
+      }
+
+      const changedAt = new Date();
+
+      const application = await Application.findOneAndUpdate(
+        {
+          _id: applicationId,
+          recruiter: recruiterId,
+          status: previousStatus,
+        },
+        {
+          $set: {
+            status,
+            statusUpdatedAt: changedAt,
+          },
+        },
+        {
+          // new: true,
+          returnDocument: "after",
+          runValidators: true,
+          session,
+        }
+      )
+        .select("-resumePublicId -resumeUrl")
+        .populate({
+          path: "applicant",
+          select: "name email",
+        });
+
+      if (!application) {
+        throw createError(
+          "Application status changed by another request. Please refresh and try again.",
+          409
+        );
+      }
+
+      const [statusChange] = await ApplicationStatusHistory.create(
+        [
+          {
+            application: existingApplication._id,
+            applicant: existingApplication.applicant,
+            recruiter: existingApplication.recruiter,
+            job: existingApplication.job,
+            previousStatus,
+            newStatus: status,
+            actor: recruiterId,
+            actorRole: "RECRUITER",
+            message,
+            changedAt,
+          },
+        ],
+        { session }
+      );
+
+      await OutboxEvent.create(
+  [
     {
-      _id: applicationId,
-      recruiter: recruiterId,
-      status:  {
-    $in: ["PENDING", "SHORTLISTED", "REJECTED"],
-  },
-    },
-    {
-      $set: {
-        status,
-        statusUpdatedAt: new Date(),
+      eventId: `application-status:${statusChange._id}`,
+      eventType: "APPLICATION_STATUS_UPDATED",
+      payload: {
+        statusHistoryId: String(statusChange._id),
       },
     },
-    {
-      new: true,
-      runValidators: true,
-    }
-  )
-  .select("-resumePublicId -resumeUrl")
-  .populate({
-    path: "applicant",
-    select: "name email",
-  });
+  ],
+  { session }
+);
 
-  if (application) {
-    return application;
+      result = {
+        application,
+        statusChange,
+      };
+    });
+
+    return result;
+  } finally {
+    await session.endSession();
   }
-
-  const existingApplication = await Application.findOne({
-    _id: applicationId,
-    recruiter: recruiterId,
-  }).select("status");
-
-  if (!existingApplication) {
-    throw createError("Application not found.", 404);
-  }
-
-  throw createError(
-    `Application cannot be updated because its current status is ${existingApplication.status}.`,
-    409
-  );
 };
+
 
 export const getRecruiterAIApplicationContext = async (
   recruiterId,
@@ -497,11 +804,7 @@ const applications = await Application.find(candidateFilter).select(
           mimeType: application.resumeMimeType || "",
           size: application.resumeSize || 0,
         },
-//         withdrawnAnalysisIncluded: includeWithdrawn,
-
-// withdrawnCandidatesRetrieved: candidates.filter(
-//   (candidate) => candidate.status === "WITHDRAWN"
-// ).length,
+ 
 
         profile: profile
           ? {
@@ -515,26 +818,7 @@ const applications = await Application.find(candidateFilter).select(
       
     });
 
-  // return {
-  //   job,
-  //   analytics: {
-  //     totalApplications,
-  //     pendingApplications,
-  //     shortlistedApplications,
-  //     rejectedApplications,
-  //     withdrawnApplications,
-  //     activeApplications,
-  //     shortlistPercentage,
-  //   },
-  //   candidates,
-  //   candidatesRetrieved: candidates.length,
-  //   candidateLimit,
-  //   // candidatesTruncated: activeApplications > candidates.length,
-
-  //   candidatesTruncated:
-  // (includeWithdrawn ? totalApplications : activeApplications) >
-  // candidates.length,
-  // };
+ 
 return {
   job,
 
@@ -563,4 +847,37 @@ return {
     (candidate) => candidate.status === "WITHDRAWN"
   ).length,
 };
+};
+
+
+export const getApplicationStatusHistory = async (
+  userId,
+  applicationId
+) => {
+  validateObjectId(userId);
+  validateObjectId(applicationId);
+
+  const application = await Application.findOne({
+    _id: applicationId,
+    $or: [
+      { applicant: userId },
+      { recruiter: userId },
+    ],
+  }).select("_id");
+
+  if (!application) {
+    throw createError("Application not found.", 404);
+  }
+
+  const history = await ApplicationStatusHistory.find({
+    application: applicationId,
+  })
+    .populate({
+      path: "actor",
+      select: "name",
+    })
+    .sort({ changedAt: 1 })
+    .lean();
+
+  return history;
 };

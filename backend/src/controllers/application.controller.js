@@ -13,6 +13,7 @@ import {
   getJobApplications as getJobApplicationsService,
   updateApplicationStatus as updateApplicationStatusService,
   getRecruiterApplicationDetails as getRecruiterApplicationDetailsService,
+  getApplicationStatusHistory as getApplicationStatusHistory,
 } from "../services/application.service.js";
 
 // Applicant applies for a job.
@@ -114,20 +115,50 @@ export const getJobApplications = async (req, res, next) => {
 };
 
 // Recruiter shortlists or rejects an applicant.
+// export const updateApplicationStatus = async (req, res, next) => {
+//   try {
+//     const { status } = updateApplicationStatusSchema.parse(req.body);
+
+//     const application = await updateApplicationStatusService(
+//       req.user.id,
+//       req.params.id,
+//       status
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: `Application ${status.toLowerCase()} successfully.`,
+//       data: { application },
+//     });
+//   } catch (error) {
+//     next(error);
+//   }
+// };
+
+
+// Recruiter updates an application's status.
 export const updateApplicationStatus = async (req, res, next) => {
   try {
-    const { status } = updateApplicationStatusSchema.parse(req.body);
+    // 1. Validate status and optional recruiter message.
+    const { status, message } =
+      updateApplicationStatusSchema.parse(req.body);
 
-    const application = await updateApplicationStatusService(
+    // 2. Update application status.
+    const result = await updateApplicationStatusService(
       req.user.id,
       req.params.id,
-      status
+      status,
+      message
     );
 
+    // 3. Return application and transition information.
     return res.status(200).json({
       success: true,
       message: `Application ${status.toLowerCase()} successfully.`,
-      data: { application },
+      data: {
+        application: result.application,
+        statusChange: result.statusChange,
+      },
     });
   } catch (error) {
     next(error);
@@ -147,6 +178,28 @@ export const getRecruiterApplicationDetails = async (req, res, next) => {
       success: true,
       message: "Applicant details fetched successfully.",
       data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getApplicationStatusHistoryController = async (
+  req,
+  res,
+  next
+) => {
+  try {
+    const history = await getApplicationStatusHistory(
+      req.user.id,
+      req.params.id
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        history,
+      },
     });
   } catch (error) {
     next(error);

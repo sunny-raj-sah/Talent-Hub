@@ -32,6 +32,7 @@ GROQ_MODEL: z.string().min(1).default("openai/gpt-oss-120b"),
 CLOUDINARY_CLOUD_NAME: z.string().min(1, "Cloudinary cloud name is required"),
 CLOUDINARY_API_KEY: z.string().min(1, "Cloudinary API key is required"),
 CLOUDINARY_API_SECRET: z.string().min(1, "Cloudinary API secret is required"),
+REDIS_URL: z.string().url().optional(),
 });
 
 const result = envSchema.safeParse(process.env);

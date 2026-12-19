@@ -1,92 +1,271 @@
-# TalentHub  
+  # TalentHub — AI-Powered Hiring Platform
 
-An AI-powered recruitment platform that connects applicants and recruiters through an integrated hiring experience. TalentHub streamlines job discovery, application management, candidate evaluation, and interview preparation with role-based workflows and AI-assisted insights.
+**A full-stack recruitment platform built to streamline hiring workflows through secure architecture, AI-assisted candidate evaluation, and asynchronous background processing.**
+
+TalentHub connects applicants and recruiters through dedicated role-based experiences. Applicants can discover opportunities, manage applications, and prepare for interviews, while recruiters can manage jobs, review candidates, access authorized resumes, and use AI-powered recruitment assistance.
+
+Beyond its user-facing features, TalentHub demonstrates practical backend engineering through **Redis caching, BullMQ workers, transactional outbox processing, JWT-based authentication, and AI-powered applicant insights.**
+
+<p align="center">
+  <a href="https://talenthub-frontend-phi.vercel.app/">Live Application</a> •
+  <a href="https://github.com/sunny-raj-sah">GitHub</a> •
+  <a href="https://www.linkedin.com/in/sunny-raj-885588313/">LinkedIn</a>
+</p>
 
 ---
-## 🌐 Live Demo
 
-Experience TalentHub live:
+## Live Demo
 
-| Application | Link |
+| Service | URL |
 |---|---|
-| **Frontend** | [TalentHub – Live Application](https://talenthub-frontend-phi.vercel.app) |
-| **API Health Check** | [Check API Status](https://talent-hub-backend-livid.vercel.app/api/health) |
+| Frontend Application | [TalentHub Live](https://talenthub-frontend-phi.vercel.app/) |
+| Backend API | [TalentHub API](https://talenthub-backend-ochre.vercel.app/api) |
+| API Health Check | [Check API Health](https://talenthub-backend-ochre.vercel.app/api/health) |
 
-### Demo Information
+**Demo stack:** React 19, Node.js, Express 5, MongoDB Atlas, Redis, BullMQ, and Groq API.
 
-- **Frontend:** React 19, Vite, Redux Toolkit
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB Atlas
-- **Deployment:** Vercel
+> Note: The backend API and background worker have separate responsibilities. The API serves HTTP requests, while the worker process handles queued background jobs. Confirm worker availability independently when evaluating a deployment.
 
-> **Note:** The backend API is intended to be consumed by the TalentHub frontend. Open the API Health Check link to verify server and database connectivity.
+---
 
-## Overview
+## Why TalentHub Stands Out
 
-**TalentHub** is a full-stack recruitment platform designed to simplify the hiring process for both applicants and recruiters.
+TalentHub is designed to demonstrate more than basic frontend-to-database integration.
 
-Applicants can explore opportunities, manage their applications, maintain their professional profiles, and prepare for interviews with an AI-powered assistant.
+| Engineering challenge | Implementation |
+|---|---|
+| Maintaining authenticated sessions | JWT access tokens with HttpOnly refresh-token cookies |
+| Restricting access to sensitive resources | Backend role-based authorization and ownership checks |
+| Improving job-list response times | Redis caching with TTL and cache invalidation |
+| Handling asynchronous operations | BullMQ and dedicated background workers |
+| Preventing lost event-driven notifications | Transactional Outbox pattern |
+| Avoiding duplicate notification creation | Idempotent event processing |
+| Generating candidate insights | AI-powered analysis using Groq |
+| Protecting uploaded resumes | File validation, Cloudinary storage, and authorization-controlled access |
 
-Recruiters can manage job postings, review applications, evaluate candidates, access applicant resumes according to application permissions, and use an AI hiring assistant to gain insights into their recruitment process.
+### Measured Redis Caching Improvement
 
-The platform combines a structured backend architecture, secure authentication, centralized frontend state management, and AI-powered functionality to create a streamlined hiring experience.
+Job-list responses are cached in Redis to reduce repeated database queries.
+
+**Observed development measurements:**
+
+| Scenario | Response time |
+|---|---:|
+| Cache miss | ~568–1,100 ms |
+| Cache hit | ~116 ms |
+
+**Approximately 80–89% lower observed response time** compared with the measured cache-miss responses.
+
+Implementation details:
+
+- Cache keys are generated using a SHA-256 hash of the job-list query.
+- Cached job-list responses use a 60-second TTL.
+- Cache invalidation runs after job creation, updates, archiving, restoration, and deletion.
+- Cache hits return previously computed results without repeating the same database query.
+
+These are observed development measurements, not guaranteed production benchmarks.
+
+---
 
 ## Key Features
 
-### 👤 Applicant Portal
+### Applicant Portal
 
-- **Job Discovery:** Browse and explore available job opportunities.
-- **Job Search:** Search jobs using relevant keywords and available filters.
-- **Job Details:** View job descriptions, responsibilities, requirements, employment types, and work modes.
-- **Job Applications:** Apply for opportunities and track application progress.
+- **Job Discovery:** Browse available job opportunities.
+- **Job Search:** Search and filter jobs using relevant criteria.
+- **Job Details:** Explore responsibilities, requirements, employment types, and work modes.
+- **Job Applications:** Submit applications and track their progress.
 - **Application Management:** View application details and withdraw eligible applications.
-- **Bookmarks:** Save interesting job opportunities for later.
-- **Applicant Profile:** Manage personal and professional information.
-- **Resume Management:** Upload, manage, and access the applicant's resume.
-- **Application Tracking:** Monitor application statuses, including Pending, Shortlisted, Rejected, and Withdrawn.
-- **AI Interview Preparation:** Get job-specific interview questions, skill recommendations, HR interview guidance, and profile-to-job requirement analysis.
+- **Bookmarks:** Save interesting opportunities for later.
+- **Applicant Profile:** Maintain personal and professional information.
+- **Resume Management:** Upload and manage resumes.
+- **Application Tracking:** Monitor Pending, Shortlisted, Rejected, and Withdrawn statuses.
+- **AI Interview Preparation:** Generate job-specific technical questions, HR guidance, and skill recommendations.
 
-### 🏢 Recruiter Portal
+### Recruiter Portal
 
-- **Recruiter Dashboard:** View recruitment statistics and recent application activity.
+- **Recruiter Dashboard:** Review recruitment statistics and recent activity.
 - **Job Management:** Create, update, archive, restore, and manage job postings.
-- **Applicant Management:** Review candidates who have applied to recruiter-owned jobs.
-- **Application Review:** Evaluate applications and update candidate application statuses.
-- **Candidate Evaluation:** Review applicant profiles and relevant resume information.
-- **Resume Access:** Access applicant resumes according to application status and authorization rules.
+- **Applicant Management:** Review applicants for recruiter-owned jobs.
+- **Application Review:** Evaluate applications and update candidate statuses.
+- **Candidate Insights:** Generate AI-assisted applicant insights using available profile and resume evidence.
+- **Resume Access:** Access applicant resumes according to backend authorization rules.
 - **Company Profile:** Manage company information, logo, website, and description.
 - **Recruitment Analytics:** Monitor job and application statistics.
-- **AI Hiring Assistant:** Ask job-specific questions and analyze applicant information to support recruitment decisions.
+- **AI Hiring Assistant:** Ask job-specific questions and analyze available applicant information.
 
-### 🤖 AI-Powered Assistance
+### Notifications
 
-TalentHub integrates AI capabilities into both applicant and recruiter workflows.
+TalentHub includes an event-driven notification workflow.
 
-**AI Interview Preparation Assistant**
+- Notifications for new application activity.
+- Notifications when recruiters update application statuses.
+- Unread notification counts.
+- Individual notification read states.
+- Mark-all-as-read functionality.
+- Background notification processing through BullMQ.
 
-Helps applicants prepare for interviews using the selected job's information and conversation context.
+### AI-Powered Assistance
+
+**AI Interview Preparation**
+
+Helps applicants prepare for a selected job using job requirements and available profile information.
 
 Capabilities include:
+
 - Generating technical interview questions.
 - Identifying important skills to prepare.
 - Providing common HR questions and sample answers.
 - Identifying gaps between applicant profiles and job requirements.
-- Maintaining job-specific conversation history.
+- Maintaining job-specific conversation context.
 
 **AI Hiring Assistant**
 
-Helps recruiters understand applicant information and make more informed recruitment decisions.
+Supports recruiters with job-specific and applicant-related questions.
 
 Capabilities include:
-- Answering questions about a recruiter's selected job.
-- Analyzing applicant profiles and available resume information.
-- Supporting candidate evaluation.
-- Providing insights based on application information and recruitment analytics.
-- Maintaining job-specific conversation history.
 
-AI analysis follows application access and data-scoping rules. Withdrawn applicants are excluded by default. A recruiter can explicitly request withdrawn-applicant analysis when appropriate, with their withdrawn status clearly identified. This does not grant manual resume access to withdrawn applications.
+- Answering questions about selected jobs.
+- Analyzing available applicant profiles and resume information.
+- Supporting candidate evaluation.
+- Providing insights based on available application information.
+- Maintaining job-specific conversation context.
+
+**AI Applicant Insights**
+
+The platform uses asynchronous processing to generate applicant insights.
+
+- Recruiters can request or refresh applicant insights.
+- Insight-generation requests are processed through BullMQ.
+- Background workers call the Groq API.
+- Generated insights are persisted for subsequent retrieval.
+- Processing states include Pending, Processing, Completed, and Failed.
+- The AI analysis is designed to use available evidence rather than inventing candidate qualifications.
+
+AI analysis follows application access and data-scoping rules. Withdrawn applicants are excluded by default. Explicit withdrawn-applicant analysis is handled separately and does not grant manual resume access.
 
 ---
+
+## Backend Engineering Highlights
+
+### 1. Redis Caching
+
+Redis is used to cache frequently requested job-list responses.
+
+**Cache workflow:**
+
+1. A client requests a job list.
+2. The backend generates a deterministic cache key from the query parameters.
+3. Redis is checked for a cached response.
+4. On a cache hit, the cached result is returned.
+5. On a cache miss, the database query runs and the result is cached.
+6. Relevant job mutations invalidate the affected job-list cache entries.
+
+**Key implementation details:**
+
+- SHA-256-based query cache keys.
+- 60-second TTL.
+- Cache invalidation on job mutations.
+- Reduced repeated database reads.
+- Improved response times for repeated job-list requests.
+
+### 2. BullMQ Background Processing
+
+BullMQ and Redis handle asynchronous jobs outside the normal HTTP request lifecycle.
+
+TalentHub uses separate background-processing workflows for:
+
+- Notification delivery.
+- AI applicant insight generation.
+
+The worker process is started independently using:
+
+```bash
+npm run worker
+```
+
+This separation keeps background processing outside the request-response lifecycle and allows workers to process queued tasks independently.
+
+### 3. Transactional Outbox Pattern
+
+TalentHub uses the Transactional Outbox pattern for application-related notification events.
+
+Instead of relying on an immediate notification operation during an application update, the business operation records an event in the database.
+
+**Workflow:**
+
+1. An application-related business operation occurs.
+2. The corresponding outbox event is persisted.
+3. An outbox dispatcher polls for pending events.
+4. Events are dispatched to the appropriate BullMQ queue.
+5. A background worker processes the notification job.
+6. The notification is persisted for the intended recipient.
+7. Event processing is marked as completed.
+
+**Reliability considerations:**
+
+- Pending and processing event states.
+- Retry handling through BullMQ.
+- Idempotent notification creation using unique event identifiers.
+- Separation between application business operations and notification delivery.
+
+This architecture helps prevent notification processing from being tightly coupled to the original HTTP request.
+
+### 4. Secure Authentication and Authorization
+
+TalentHub uses:
+
+- JWT access tokens.
+- HttpOnly refresh-token cookies.
+- bcrypt password hashing.
+- Role-based access control.
+- Protected backend routes.
+- Frontend authentication state managed through Redux Toolkit.
+- Axios-based API communication with credential support.
+
+The authentication design uses an access token held by the frontend authentication layer and a refresh token stored in an HttpOnly cookie.
+
+Backend middleware enforces authentication, role permissions, and resource ownership.
+
+---
+
+### 5. Backend Testing and Reliability
+
+TalentHub includes automated backend tests to validate important service behavior, caching logic, and database interactions.
+
+**Testing areas:**
+
+| Area | What is tested |
+|---|---|
+| Redis Cache Utilities | Cache operations, cache hits, cache misses, and fallback behavior |
+| Cache Invalidation | Cache invalidation following relevant job mutations |
+| Job Service | Job service behavior and business logic |
+| MongoDB Integration | Database-dependent behavior using an isolated MongoDB test environment |
+| Dependency Isolation | Mocked dependencies using `esmock` |
+
+**Testing tools:**
+
+- Node.js built-in test runner (`node:test`).
+- `mongodb-memory-server` for isolated MongoDB integration testing.
+- `esmock` for mocking modules and dependencies.
+- Redis cache test coverage.
+
+**Run backend tests:**
+
+```bash
+cd backend
+npm test
+```
+
+The backend test script currently runs:
+
+```bash
+node --test tests/unit/cache.utils.test.js
+```
+
+These tests help validate backend behavior independently of the frontend and reduce regressions during development.
+
+
 
 ## Technology Stack
 
@@ -94,14 +273,14 @@ AI analysis follows application access and data-scoping rules. Withdrawn applica
 
 | Technology | Purpose |
 |---|---|
-| React | Component-based user interface |
+| React 19 | Component-based UI |
 | JavaScript | Application logic |
-| Vite | Frontend development and build tooling |
+| Vite | Development and build tooling |
 | Redux Toolkit | Centralized state management |
-| React Redux | Connecting React components with Redux |
+| React Redux | Connecting components to Redux |
 | React Router | Client-side routing |
-| Axios | Backend API communication |
-| Bootstrap 5 | Responsive UI and styling |
+| Axios | HTTP communication |
+| Bootstrap 5 | Responsive UI |
 | Bootstrap Icons | Interface icons |
 
 ### Backend
@@ -109,17 +288,19 @@ AI analysis follows application access and data-scoping rules. Withdrawn applica
 | Technology | Purpose |
 |---|---|
 | Node.js | JavaScript runtime |
-| Express.js | REST API and server architecture |
-| MongoDB | Database |
-| Mongoose | Database modeling and queries |
+| Express 5 | REST API architecture |
+| MongoDB Atlas | Database |
+| Mongoose | Database modeling |
 | JWT | Authentication |
 | bcrypt | Password hashing |
+| Redis | Caching and queue infrastructure |
+| BullMQ | Background job processing |
 | Cloudinary | Resume and media storage |
 | Multer | File upload handling |
 | Zod | Request validation |
 | Morgan | HTTP request logging |
 | express-rate-limit | API rate limiting |
-| Groq API | AI-powered assistant responses |
+| Groq API | AI-powered functionality |
 
 ### Development Tools
 
@@ -130,40 +311,62 @@ AI analysis follows application access and data-scoping rules. Withdrawn applica
 
 ---
 
-## Application Architecture
+## System Architecture
 
-TalentHub follows a client-server architecture with a React frontend communicating with an Express REST API.
+```mermaid
+flowchart TB
+    subgraph Client["Frontend - React 19"]
+        UI["Applicant / Recruiter UI"]
+        ROUTER["React Router"]
+        REDUX["Redux Toolkit"]
+        API["Axios API Client"]
+        UI --> ROUTER
+        UI --> REDUX
+        REDUX --> API
+    end
 
-```text
-                 TALENTHUB
-                     |
-          +----------+----------+
-          |                     |
-     FRONTEND                BACKEND
-          |                     |
-      React + Vite          Node.js
-          |                 Express.js
-      React Router              |
-          |                Middleware
-      Redux Toolkit        Authentication
-          |                Authorization
-        Axios              Validation (Zod)
-          |                Rate Limiting
-          |                Request Logging
-          |                     |
-          +------ REST API -----+
-                                |
-                    +-----------+-----------+
-                    |           |           |
-                 MongoDB    Cloudinary   Groq API
-                    |           |           |
-                 Application   Resume       AI
-                   Data        Storage   Assistance
+    subgraph Server["Backend - Express 5"]
+        ROUTES["REST API Routes"]
+        AUTH["Authentication / RBAC"]
+        SERVICES["Controllers and Services"]
+        OUTBOX["Transactional Outbox"]
+        ROUTES --> AUTH
+        AUTH --> SERVICES
+        SERVICES --> OUTBOX
+    end
+
+    subgraph Storage["Data and Infrastructure"]
+        DB[("MongoDB Atlas")]
+        REDIS[("Redis")]
+        CLOUD["Cloudinary"]
+    end
+
+    subgraph Workers["Background Processing"]
+        DISPATCH["Outbox Dispatcher"]
+        QUEUE["BullMQ Queues"]
+        NOTIFY["Notification Worker"]
+        AI["AI Insights Worker"]
+    end
+
+    GROQ["Groq API"]
+
+    API --> ROUTES
+    SERVICES --> DB
+    SERVICES --> REDIS
+    SERVICES --> CLOUD
+    OUTBOX --> DB
+    DISPATCH --> DB
+    DISPATCH --> QUEUE
+    QUEUE --> NOTIFY
+    QUEUE --> AI
+    NOTIFY --> DB
+    AI --> GROQ
+    AI --> DB
 ```
 
 ### Backend Architecture
 
-The backend is organized into modular layers to separate responsibilities and improve maintainability.
+The backend follows a modular architecture with separated responsibilities.
 
 ```text
 backend/
@@ -182,20 +385,20 @@ backend/
 └── .env
 ```
 
-**Main responsibilities:**
-
-- **Routes:** Define API endpoints and connect them with middleware and controllers.
-- **Controllers:** Handle HTTP requests and responses.
-- **Services:** Contain business logic and database operations.
-- **Models:** Define MongoDB document structures and relationships.
-- **Middlewares:** Handle authentication, authorization, validation, and request processing.
-- **Validators:** Validate incoming request data using Zod.
-- **Utils:** Contain reusable helper functions.
-- **Config:** Manage application configuration and external service connections.
+| Layer | Responsibility |
+|---|---|
+| Routes | Define API endpoints |
+| Controllers | Handle HTTP requests and responses |
+| Services | Implement business logic |
+| Models | Define database structures |
+| Middlewares | Authentication, authorization, and request processing |
+| Validators | Validate incoming payloads |
+| Config | External service and application configuration |
+| Utils | Shared helper functions |
 
 ### Frontend Architecture
 
-The frontend uses feature-based organization to separate application logic, reusable components, pages, and API communication.
+The frontend follows a feature-oriented structure.
 
 ```text
 frontend/
@@ -208,218 +411,146 @@ frontend/
 │   │   ├── jobs/
 │   │   ├── applications/
 │   │   ├── recruiter/
-│   │   └── ...
+│   │   └── notifications/
 │   ├── pages/
 │   │   ├── applicant/
 │   │   ├── recruiter/
 │   │   └── ...
+│   ├── layouts/
 │   ├── routes/
+│   ├── styles/
 │   ├── utils/
 │   ├── App.jsx
 │   └── main.jsx
 ├── public/
 ├── index.html
-├── package.json
-└── .env
+└── package.json
 ```
-
----
-
-## Authentication and Authorization
-
-TalentHub implements role-based authentication to ensure that applicants and recruiters can access only the functionality permitted for their accounts.
-
-### Authentication Flow
-
-1. Users register or log in using their credentials.
-2. The backend validates the request and verifies user credentials.
-3. Passwords are stored using secure hashing.
-4. JWT-based authentication is used to establish authenticated sessions.
-5. Access tokens are used to authorize protected API requests.
-6. Refresh-token-based session initialization helps maintain authentication across page reloads.
-7. The frontend initializes the authentication state before rendering protected application routes.
-
-### Role-Based Access Control
-
-The platform supports two primary roles:
-
-| Role | Access |
-|---|---|
-| Applicant | Job discovery, applications, bookmarks, profile, resume management, interview preparation |
-| Recruiter | Recruiter dashboard, job management, applicant management, company profile, hiring assistant |
-
-Backend authorization middleware protects role-specific endpoints. Frontend protected routes also prevent users from navigating into unauthorized sections.
-
-### Session Management
-
-- Centralized authentication state using Redux Toolkit.
-- Access-token handling through the frontend authentication layer.
-- Refresh-token-based session initialization.
-- Axios-based API communication with credential support.
-- Session-expiration handling to clear invalid authentication state.
-- Protected and guest-only route handling.
-
----
-
-## Redux Toolkit State Management
-
-The frontend uses Redux Toolkit to manage shared application state and asynchronous API operations.
-
-Feature-based slices keep state management organized and predictable.
-
-### Redux Concepts Used
-
-**Slices**
-
-Redux slices define feature-specific state, reducers, and actions.
-
-**Async Thunks**
-
-`createAsyncThunk` handles asynchronous operations such as:
-- Login and registration.
-- Fetching jobs.
-- Creating and updating job postings.
-- Fetching applications.
-- Updating application statuses.
-- Fetching recruiter dashboard information.
-
-**Loading and Error States**
-
-Each feature manages appropriate loading, success, and error states to provide feedback during API operations.
-
-**Centralized Store**
-
-The Redux store combines feature reducers and provides shared application state to React components.
 
 ---
 
 ## Database Design
 
-TalentHub uses MongoDB with Mongoose for data modeling and persistence.
+MongoDB and Mongoose are used for persistence and data modeling.
 
-The main entities support the applicant and recruiter hiring workflows.
-
-| Model / Entity | Responsibility |
+| Model | Responsibility |
 |---|---|
-| User | Authentication, account information, and user roles |
+| User | Authentication and account information |
 | Applicant | Applicant-specific profile information |
 | Recruiter | Recruiter-specific account information |
-| Recruiter Profile | Company information, logo, website, and description |
-| Job | Job postings created and managed by recruiters |
-| Application | Applicant submissions and application lifecycle |
+| Recruiter Profile | Company information |
+| Job | Recruiter-created job postings |
+| Application | Application submissions and lifecycle |
 | Bookmark | Saved job opportunities |
+| Notification | User notifications |
+| Outbox Event | Persisted events awaiting background processing |
+| AI Applicant Insights | Persisted applicant insight results |
 
-### Important Relationships
-
-- A user has an applicant or recruiter role.
-- Applicant-specific information is maintained separately from recruiter-specific information.
-- A recruiter can create and manage multiple job postings.
-- A job can receive applications from multiple applicants.
-- An application connects an applicant with a specific job.
-- Applicants can bookmark job opportunities.
-
-These relationships support role-specific data access and application management.
-
----
-
-## Application Lifecycle
-
-Applications move through defined statuses to represent their progress in the recruitment process.
+### Application Lifecycle
 
 | Status | Description |
 |---|---|
-| PENDING | Application has been submitted and is awaiting review. |
-| SHORTLISTED | Applicant has been shortlisted by the recruiter. |
-| REJECTED | Application has been rejected. |
-| WITHDRAWN | Applicant has withdrawn the application. |
+| PENDING | Application submitted and awaiting review |
+| SHORTLISTED | Applicant shortlisted by recruiter |
+| REJECTED | Application rejected |
+| WITHDRAWN | Applicant withdrew the application |
 
-Applicants can withdraw eligible applications. Recruiters can review applications and update their statuses according to the recruitment workflow.
-
-Application access, resume access, and AI analysis are handled according to their respective authorization rules.
+Application operations and sensitive resource access are enforced through backend authorization and validation.
 
 ---
 
-## Resume Management
+## Resume Management and Security
 
-TalentHub supports applicant resume uploads and recruiter-side resume access.
+Resume handling includes:
 
-The resume upload workflow uses:
-
-- Multer memory storage for handling uploaded files.
+- Multer memory storage.
 - PDF file validation.
 - MIME type and file-signature validation.
-- A maximum upload size of 5 MB.
-- Cloudinary for resume storage.
-- Authorized resume upload, download, and removal operations.
+- Maximum upload size of 5 MB.
+- Cloudinary storage.
+- Authorized upload, download, and removal operations.
+- Backend-enforced access restrictions.
 
-Resume access is controlled by the backend rather than relying only on frontend visibility.
+Recruiters cannot manually access resumes associated with withdrawn applications.
 
-Recruiters cannot manually access resumes associated with withdrawn applications. AI analysis follows its separate withdrawn-applicant opt-in policy.
+### Security Measures
+
+| Mechanism | Purpose |
+|---|---|
+| JWT | Authenticated API access |
+| HttpOnly cookies | Refresh-token protection |
+| bcrypt | Password hashing |
+| RBAC middleware | Role-based access |
+| Ownership validation | Resource-level access control |
+| Zod | Request validation |
+| express-rate-limit | Request throttling |
+| File-signature validation | Upload security |
+| Cloudinary | External file storage |
 
 ---
 
-## Security and Validation
+## API Structure
 
-Security and data integrity are important parts of the TalentHub architecture.
+Representative API route groups:
 
-| Technology / Mechanism | Purpose |
+| Route | Responsibility |
 |---|---|
-| JWT | Authenticated API access |
-| bcrypt | Password hashing |
-| Role-based middleware | Restricts access by user role |
-| Zod | Validates request payloads |
-| express-rate-limit | Limits excessive API requests |
-| Morgan | Logs incoming HTTP requests |
-| Multer validation | Handles and restricts file uploads |
-| Cloudinary | Manages externally stored resume files |
+| `/api/auth` | Registration, login, session initialization, logout |
+| `/api/jobs` | Job discovery and job details |
+| `/api/applications` | Applicant application operations |
+| `/api/recruiter` | Recruiter workflows and job management |
+| `/api/notifications` | Notification retrieval and read operations |
+| `/api/ai` | AI-powered assistance and insights |
 
-The backend enforces authorization and validates sensitive operations to help protect user information and application data.
+Protected routes require authentication and the appropriate role authorization.
+
+Refer to the backend route definitions for the complete API contract.
 
 ---
 
 ## Getting Started
 
-Follow these steps to run TalentHub locally.
-
 ### Prerequisites
-
-Make sure you have installed:
 
 - [Node.js](https://nodejs.org/)
 - npm
-- [MongoDB](https://www.mongodb.com/)
-- [Git](https://git-scm.com/)
+- [MongoDB Atlas](https://www.mongodb.com/atlas)
+- Redis-compatible service
+- [Cloudinary](https://cloudinary.com/)
+- [Groq API](https://console.groq.com/)
 
-You will also need credentials for the external services configured in the backend, including Cloudinary and the Groq API.
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd TalentHub-AI-Powered-Hiring-Platform
 ```
 
-### 2. Install Backend Dependencies
+### 2. Install backend dependencies
 
 ```bash
 cd backend
 npm install
 ```
 
-### 3. Configure Backend Environment Variables
+### 3. Configure backend environment
 
-Create a `.env` file inside the `backend` directory.
+Create a `.env` file in the backend directory.
 
-Add the environment variables required by your backend configuration. These typically include:
+Configure the variables required by the backend configuration, including:
 
 ```env
-PORT=5000
 NODE_ENV=development
+PORT=5000
 
 MONGODB_URI=your_mongodb_connection_string
 
 JWT_ACCESS_SECRET=your_access_token_secret
 JWT_REFRESH_SECRET=your_refresh_token_secret
+
+CLIENT_URL=http://localhost:5173
+
+REDIS_URL=your_redis_connection_url
 
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
@@ -428,64 +559,71 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 GROQ_API_KEY=your_groq_api_key
 ```
 
-**Important:** These are illustrative configuration names. Use the exact variable names expected by your backend configuration files. Never commit actual credentials or `.env` files.
+> Important: These are illustrative variable names. Verify the exact names against the backend configuration files before running the application. Never commit real credentials or `.env` files.
 
-### 4. Start the Backend
+### 4. Start the backend API
 
 ```bash
 npm run dev
 ```
 
-The backend development server runs on:
+The local API is typically available at:
 
 ```text
 http://localhost:5000
 ```
 
-### 5. Install Frontend Dependencies
+### 5. Start the background worker
 
-Open another terminal from the project root:
+Open a separate terminal in the backend directory:
 
 ```bash
-cd frontend
+npm run worker
+```
+
+The worker process handles queued background tasks. Keep it running while testing notification and AI insight workflows.
+
+### 6. Install frontend dependencies
+
+```bash
+cd ../frontend
 npm install
 ```
 
-### 6. Configure Frontend Environment Variables
+### 7. Configure frontend environment
 
-Create a `.env` file inside the `frontend` directory.
+Create a `.env` file inside `frontend/`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Use the API URL expected by your frontend Axios configuration.
+Use the exact variable expected by the frontend Axios configuration.
 
-### 7. Start the Frontend
+### 8. Start the frontend
 
 ```bash
 npm run dev
 ```
 
-Vite will display the local frontend URL in the terminal, typically:
+Vite typically serves the frontend at:
 
 ```text
 http://localhost:5173
 ```
 
-You can now open TalentHub in your browser.
-
 ---
 
-## Available Development Scripts
+## Development Scripts
 
-The following are common commands. Check each directory's `package.json` for the exact scripts configured in the project.
+Check the respective `package.json` files for the exact configured scripts.
 
 ### Backend
 
 ```bash
 npm run dev
 npm start
+npm run worker
 ```
 
 ### Frontend
@@ -498,88 +636,61 @@ npm run preview
 
 ---
 
-## API Structure
+## Roadmap
 
-The backend exposes REST API endpoints organized around application features.
+The following improvements are planned and are not presented as completed functionality.
 
-Representative route groups include:
+### Recruiter–Applicant Messaging
 
-| Route Group | Responsibility |
-|---|---|
-| `/api/auth` | Registration, login, session initialization, and logout |
-| `/api/jobs` | Job discovery and job details |
-| `/api/applications` | Applicant application management |
-| `/api/recruiter` | Recruiter dashboard and job management |
-| `/api/ai` | AI-powered hiring and interview assistance |
+A dedicated messaging system is planned to enable direct communication between recruiters and applicants, independent of application status changes.
 
-Protected endpoints require valid authentication and appropriate role authorization.
+Planned capabilities:
 
-Refer to the backend route files for the complete endpoint list, HTTP methods, and request payloads.
+- Recruiters can initiate conversations from application details.
+- Recruiters can send messages at any point in the application lifecycle.
+- Applicants can receive notifications for new messages.
+- Applicants can reply to recruiters.
+- Both roles can access a centralized Messages section.
+- Conversation history and unread-message indicators.
+- Real-time communication using Socket.IO in a later iteration.
 
----
+### Additional Improvements
 
-## Engineering Highlights
-
-TalentHub demonstrates practical full-stack engineering concepts:
-
-- Full-stack application development using React and Node.js.
-- REST API design using Express.js.
-- MongoDB data modeling with Mongoose.
-- Role-based authentication and authorization.
-- JWT-based session management.
-- Centralized state management with Redux Toolkit.
-- Asynchronous API handling with Redux Thunks.
-- Feature-based frontend architecture.
-- Modular backend architecture with controllers and services.
-- Request validation using Zod.
-- API rate limiting and HTTP request logging.
-- Secure file upload validation and Cloudinary integration.
-- AI integration using the Groq API.
-- Context-aware AI assistance for applicants and recruiters.
-- Application lifecycle and status management.
-- Protected resources and role-specific data access.
-- Responsive frontend development using Bootstrap.
-
----
-
-## Future Improvements
-
-Potential areas for further enhancement include:
-
-- Advanced candidate matching and recommendation systems.
-- More detailed recruitment analytics.
-- Enhanced interview preparation workflows.
+- Advanced candidate matching and recommendations.
+- Expanded recruitment analytics.
 - Automated interview scheduling.
-- Notifications for application status updates.
-- Additional candidate evaluation insights.
+- Enhanced AI-assisted evaluation workflows.
+- Further performance monitoring and observability.
 
 ---
 
-## Project Structure
+## Engineering Concepts Demonstrated
 
-```text
-TalentHub-AI-Powered-Hiring-Platform/
-│
-├── backend/
-│   ├── src/
-│   ├── package.json
-│   └── .env.example
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── .env.example
-│
-├── .gitignore
-└── README.md
-```
+TalentHub brings together practical full-stack and backend engineering concepts:
+
+- Full-stack application development with React and Node.js.
+- Modular REST API architecture.
+- MongoDB data modeling and Mongoose.
+- JWT authentication and refresh-token session management.
+- Role-based access control and resource ownership validation.
+- Redux Toolkit and asynchronous thunks.
+- Redis caching and cache invalidation.
+- BullMQ background job processing.
+- Transactional Outbox pattern.
+- Idempotent event-driven notification processing.
+- AI integration using Groq.
+- Asynchronous AI applicant insight generation.
+- Secure file uploads and Cloudinary integration.
+- API validation, rate limiting, and error handling.
+- Responsive user interface development.
 
 ---
 
 ## Author
 
 **Sunny Raj**
+
+Full Stack Software Engineer | Backend & AI Engineering
 
 - GitHub: [sunny-raj-sah](https://github.com/sunny-raj-sah)
 - LinkedIn: [Sunny Raj](https://www.linkedin.com/in/sunny-raj-885588313/)
@@ -588,8 +699,10 @@ TalentHub-AI-Powered-Hiring-Platform/
 
 ## License
 
-This project is developed as a full-stack application project. Add a `LICENSE` file to the repository if you intend to distribute it under a specific open-source license.
+This project is developed as a full-stack application project. A specific open-source license has not been declared.
 
 ---
 
-**TalentHub – Bringing Applicants and Recruiters Together Through AI-Powered Hiring.**
+<p align="center">
+  **TalentHub — Building a Smarter Hiring Experience Through Full-Stack Engineering, AI, and Reliable Backend Architecture.**
+</p>
